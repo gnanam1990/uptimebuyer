@@ -11,6 +11,10 @@
 // The SERV key is read from the environment only; it is never printed, logged or written (a redaction check over
 // every exported artifact and the product's stored model input/output proves its absence).
 //
+// With --graph the one run goes through a SERV graph instead (Graph Sharding): ServGraphReasoningAdapter calls the
+// diagnosis graph named by SERV_GRAPH_DIAGNOSIS_ID like a model (POST /v1/responses); the system prompt the graph was
+// generated from is graphs/diagnosis.prompt.txt, and its cost is bounded from above (journey-evidence.mjs).
+//
 //   SERV_API_KEY=... SERV_REASONING_MODEL=serv-mini DATABASE_URL=postgres://... \
 //   (leave SERV_REASONING_EFFORT unset: serv-mini refuses reasoning_effort together with function tools)
 //     node --experimental-transform-types --no-warnings \
@@ -29,6 +33,7 @@ import { createIncidentWorld, isoAt, liveRun, person, provisionDevice } from '..
 import {
   ContractFakeReasoner,
   LocalFilesystemObjectStore,
+  ServGraphReasoningAdapter,
   ServReasoningAdapter,
   commitIncidentEvidence,
   getReasoningRun,
@@ -70,6 +75,7 @@ interface RedactionReport {
 interface JourneyEvidence {
   JOURNEY_ID: RegExp;
   SERV_CATALOG_PRICES_CENTS: Record<string, { input: number; output: number }>;
+  GRAPH_PRICE_CEILING_MODEL: string;
   sha256Hex(data: string | Uint8Array): string;
   enforceRedaction(check: { result?: string } | null, paths: string[], label: string): void;
   pricingMicros(model: string): Pricing;
@@ -116,7 +122,9 @@ async function main() {
   const journeyId = arg('--journey-id') ?? die('--journey-id is required');
   if (!ev.JOURNEY_ID.test(journeyId)) die('journeyId must match ^[a-z0-9][a-z0-9-]{0,63}$');
   const manualPath = arg('--manual') ?? die('--manual is required');
-  const model = (process.env.SERV_REASONING_MODEL ?? '').trim();
+  const graphMode = process.argv.includes('--graph');
+  const graphId = (process.env.SERV_GRAPH_DIAGNOSIS_ID ?? '').trim();
+  const model = graphMode ? ev.GRAPH_PRICE_CEILING_MODEL : (process.env.SERV_REASONING_MODEL ?? '').trim();
   if (!(model in ev.SERV_CATALOG_PRICES_CENTS)) die(`model ${model || '(unset)'} has no recorded SERV catalog price`);
   // --contract-fake-dry-run exercises the whole pipeline with the contract fake (no SERV request, no key): its
   // reasoning is CONTRACT_FAKE, so the manifest never records a reasoning part. Dry-run ids start with "dryrun-".
@@ -135,7 +143,11 @@ async function main() {
   const pdf = readFileSync(manualPath);
   if (ev.sha256Hex(pdf) !== MANUAL.sha256 || pdf.length !== MANUAL.bytes) die('the manual digest or size does not match');
   const pricing = ev.pricingMicros(model);
-  const probe = ServReasoningAdapter.fromEnv(process.env, { fetch: async () => die('preflight must not send') });
+  const makeAdapter = (fetchImpl: (url: string, init: RequestInit) => Promise<Response>) =>
+    graphMode
+      ? ServGraphReasoningAdapter.fromEnv(process.env, { fetch: fetchImpl })
+      : ServReasoningAdapter.fromEnv(process.env, { fetch: fetchImpl });
+  const probe = makeAdapter(async () => die('preflight must not send'));
   if (!dryRun && probe.assess().kind !== 'ELIGIBLE')
     die(`the SERV adapter is not eligible: ${JSON.stringify(probe.assess())}`);
 
@@ -192,7 +204,7 @@ async function main() {
     const recorder = ev.createRecordingFetch();
     const adapter = dryRun
       ? new ContractFakeReasoner(dryRunScript)
-      : ServReasoningAdapter.fromEnv(process.env, { fetch: recorder.fetch as never });
+      : makeAdapter(recorder.fetch as never);
     keepDatabase = !dryRun;
     const run = await runReasoning(
       w.db.pool,
@@ -273,8 +285,19 @@ async function main() {
       origin: 'SERV_REASONING',
       adapter: view.adapter,
       resultOrigin: run.resultOrigin,
-      endpoint: 'https://inference-api.openserv.ai/v1/chat/completions',
-      modelRequested: model,
+      endpoint: graphMode
+        ? 'https://inference-api.openserv.ai/v1/responses'
+        : 'https://inference-api.openserv.ai/v1/chat/completions',
+      modelRequested: graphMode ? graphId : model,
+      graph: graphMode
+        ? {
+            graphId,
+            kind: 'SERV graph (Graph Sharding): agent, decision and script steps generated from one system prompt',
+            promptFile: 'graphs/diagnosis.prompt.txt',
+            promptSha256: ev.sha256Hex(readFileSync(path.join(repo, 'graphs', 'diagnosis.prompt.txt'))),
+            outputSchemaFile: 'graphs/diagnosis.output-schema.json',
+          }
+        : null,
       reasoningEffort: (process.env.SERV_REASONING_EFFORT ?? '').trim().toLowerCase() || null,
       modelEchoed: view.modelId,
       modelVersion: view.modelVersion,
@@ -292,7 +315,9 @@ async function main() {
       completedAt: view.completedAt,
       usage,
       pricing: {
-        source: 'SERV catalog GET /v1/models on 2026-11-12 (US cents per million tokens)',
+        source: graphMode
+          ? `upper bound: every reported token priced at the ${model} catalog rate; the console shows the actual charge`
+          : 'SERV catalog GET /v1/models on 2026-11-12 (US cents per million tokens)',
         cents: ev.SERV_CATALOG_PRICES_CENTS[model],
         promptMicrosPerMillion: pricing.promptPerMillion,
         completionMicrosPerMillion: pricing.completionPerMillion,

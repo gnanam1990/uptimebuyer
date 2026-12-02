@@ -67,6 +67,72 @@ describe('T-058 journey evidence: SERV cost', () => {
 });
 
 describe('T-058 journey evidence: recording fetch', () => {
+  it('summarizes a graph run (Responses shape): final text, tool calls and usage, through the graph adapter', async () => {
+    const key = runtimeKey();
+    const bodies = [
+      {
+        id: 'resp_a',
+        object: 'response',
+        model: 'gr_38a7b2ffa1078569',
+        status: 'completed',
+        output: [{ type: 'function_call', call_id: 'call_1', name: 'search_evidence', arguments: '{"query":"fan"}' }],
+        usage: { input_tokens: 30, output_tokens: 4 },
+      },
+      {
+        id: 'resp_b',
+        object: 'response',
+        model: 'gr_38a7b2ffa1078569',
+        status: 'completed',
+        output: [{ type: 'message', content: [{ type: 'output_text', text: '{"a":1}' }] }],
+        output_text: '{"a":1}',
+        usage: { input_tokens: 50, output_tokens: 9 },
+      },
+    ];
+    const rec = ev.createRecordingFetch(
+      async () =>
+        new Response(JSON.stringify(bodies.shift()), { status: 200, headers: { 'content-type': 'application/json' } }),
+    );
+    const adapter = evidence.ServGraphReasoningAdapter.fromEnv(
+      { SERV_API_KEY: key, SERV_GRAPH_DIAGNOSIS_ID: 'gr_38a7b2ffa1078569' },
+      { fetch: rec.fetch },
+    );
+    const req = {
+      system: 's',
+      systemDigest: `reasoning-prompt.v1:sha256:${'1'.repeat(64)}`,
+      packet: {},
+      packetText: '{"packet":"x"}',
+      inputDigest: `reasoning-input.v1:sha256:${'2'.repeat(64)}`,
+      transcript: [] as unknown[],
+      tools: evidence.REASONING_TOOLS,
+      maxOutputTokens: 100,
+      timeoutMs: 5_000,
+    };
+    expect(await adapter.complete(req)).toMatchObject({ kind: 'TOOL_CALLS' });
+    req.transcript = [
+      { role: 'assistant', toolCalls: [{ id: 'call_1', name: 'search_evidence', arguments: '{"query":"fan"}' }] },
+      { role: 'tool', toolCallId: 'call_1', content: '{}' },
+    ];
+    expect(await adapter.complete(req)).toMatchObject({ kind: 'FINAL', content: '{"a":1}' });
+    expect(rec.exchanges.map((x: { url: string }) => x.url)).toEqual([
+      'https://inference-api.openserv.ai/v1/responses',
+      'https://inference-api.openserv.ai/v1/responses',
+    ]);
+    expect(rec.exchanges[0].response).toMatchObject({
+      parsed: true,
+      id: 'resp_a',
+      content: null,
+      toolCalls: [{ id: 'call_1', name: 'search_evidence', arguments: '{"query":"fan"}' }],
+    });
+    expect(rec.exchanges[1].response).toMatchObject({
+      id: 'resp_b',
+      model: 'gr_38a7b2ffa1078569',
+      finishReason: 'completed',
+      content: '{"a":1}',
+      usage: { input_tokens: 50, output_tokens: 9 },
+    });
+    expect(JSON.stringify(rec.exchanges)).not.toContain(key);
+  });
+
   it('records digests, header names and the parsed model output but never a header value', async () => {
     const key = runtimeKey();
     const body = {

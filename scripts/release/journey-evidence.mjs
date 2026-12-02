@@ -21,6 +21,14 @@ export const sha256Hex = (data) => createHash('sha256').update(data).digest('hex
  * 2026-11-12 (serv-mini: input 100, output 600, i.e. $1.00 / $6.00 per million). A model without an entry here has
  * no cost bound and the runner refuses it.
  */
+/**
+ * A graph run mixes models (agent steps on the graph's model, decision steps on Jev, script steps free) and the API
+ * reports one token total, so its exact price is not derivable here. The runner bounds it from above by pricing every
+ * reported token at this catalog model's rate (the dearest model the graphs are allowed to pin); the charge the
+ * console shows is the authoritative figure.
+ */
+export const GRAPH_PRICE_CEILING_MODEL = 'serv-mini';
+
 export const SERV_CATALOG_PRICES_CENTS = Object.freeze({
   'serv-mini': Object.freeze({ input: 100, output: 600 }),
   'serv-nano': Object.freeze({ input: 25, output: 175 }),
@@ -57,6 +65,35 @@ function summarizeChatCompletion(text) {
     body = JSON.parse(text);
   } catch {
     return { parsed: false };
+  }
+  // A graph run answers in the Responses shape (output items instead of choices).
+  if (body?.object === 'response' || Array.isArray(body?.output)) {
+    const output = Array.isArray(body?.output) ? body.output : [];
+    const text =
+      typeof body?.output_text === 'string'
+        ? body.output_text
+        : output
+            .flatMap((o) => (o?.type === 'message' && Array.isArray(o.content) ? o.content : []))
+            .map((c) => (c?.type === 'output_text' && typeof c.text === 'string' ? c.text : ''))
+            .join('');
+    return {
+      parsed: true,
+      id: typeof body?.id === 'string' ? body.id : null,
+      model: typeof body?.model === 'string' ? body.model : null,
+      systemFingerprint: null,
+      created: Number.isSafeInteger(body?.created_at) ? body.created_at : null,
+      finishReason: typeof body?.status === 'string' ? body.status : null,
+      usage: body?.usage && typeof body.usage === 'object' ? body.usage : null,
+      content: text.length ? text : null,
+      refusal: null,
+      toolCalls: output
+        .filter((o) => o?.type === 'function_call')
+        .map((t) => ({
+          id: typeof t?.call_id === 'string' ? t.call_id : null,
+          name: typeof t?.name === 'string' ? t.name : null,
+          arguments: typeof t?.arguments === 'string' ? t.arguments : null,
+        })),
+    };
   }
   const choice = Array.isArray(body?.choices) ? body.choices[0] : undefined;
   const message = choice?.message ?? {};
