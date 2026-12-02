@@ -1,0 +1,40 @@
+{
+  "inputDigest": "reasoning-input.v1:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "packet": {
+    "packetKind": "uptimebuyer.incident-packet.v1",
+    "incident": {
+      "incidentId": "inc_demo-diagnosis-0002",
+      "state": "TRIAGE",
+      "urgency": "CRITICAL",
+      "faultFamilyHypothesis": "REFRIGERATION_TEMPERATURE_HIGH",
+      "triggerKind": "THRESHOLD_BREACH"
+    },
+    "binding": {
+      "evidenceRevisionId": "evr_demo-0001",
+      "revision": 1,
+      "assetRevisionId": "arv_demo-0001",
+      "policyRevisionId": null
+    },
+    "asset": {
+      "manufacturer": "Dixell",
+      "model": "XR60CX",
+      "serial": null,
+      "bomRevision": "NO-BOM-SUPPLIED",
+      "safetyClass": "STANDARD"
+    },
+    "documents": [
+      {
+        "documentRef": "doc_demo-xr60cx",
+        "role": "MANUAL",
+        "title": "Dixell XR60CX Installing and Operating Instructions",
+        "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+        "trustLevel": "OEM_PUBLICATION",
+        "sourceDigest": "sha256:5b6f582900000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "facts": [],
+    "conflicts": [],
+    "excerpts": [],
+    "rules": ["Proposals carry no authority."]
+  }
+}

@@ -41,3 +41,5 @@ const record = {
 };
 if (outIdx > 0) writeFileSync(process.argv[outIdx + 1], `${JSON.stringify(record, null, 2)}\n`);
 console.log(JSON.stringify(record, null, 2));
+// A failed request is a failed command: the record is still printed, the exit status says so.
+if (!res.ok) process.exitCode = 1;

@@ -55,5 +55,16 @@ as the chat-completions adapter: fixed SERV origin, the incident packet in `inst
 - The Spend and Recovery graphs were exercised with the sample inputs in `graphs/samples/` (every route) and, for
   Recovery, 24 simulated runs in the console. Their inputs are synthetic; they prove routing, not physical recovery.
 
+## Known limits
+
+- A citation that only `search_evidence` returned (not in the packet's excerpts) is dropped by the diagnosis graph's
+  code steps, which inventory the packet only. That errs toward less evidence, never toward an unverified citation.
+- The Recovery graph's telemetry script was corrected in the console after review (a single safe reading no longer
+  counts as a stable window; samples later than `now` are ignored). `graphs/recovery.prompt.txt` states the corrected
+  rule; the deployed step is the edited script, not a regeneration. With no usable sample the run fails closed (502).
+- The prompt files are the text the graphs were generated from; steps edited in the console afterwards (one goal, one
+  script, one model pin) are described here, and the console is the record of what is deployed.
+- SERV accepts `max_output_tokens` on a graph run, but its pre-run cost estimate did not change with it.
+
 An earlier generation of the diagnosis graph (`gr_38a7b2ffa1078569`) never ran: SERV inferred an untyped input schema
 for it. The prompt now names the packet paths and the graph is generated with `graphs/diagnosis.input-schema.json`.
