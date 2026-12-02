@@ -5,11 +5,11 @@ UptimeBuyer's three model-facing operations each run as a SERV graph: a system p
 `POST /v1/responses`. The prompts the graphs were generated from, their schemas, sample inputs and a small caller are in
 [`graphs/`](../../graphs).
 
-| Graph                 | Id                    | Steps                                     | What it does                                                                                           |
-| --------------------- | --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Evidence Diagnosis v2 | `gr_f0f5b9ba65cde930` | scripts and agents, three evidence routes | Inventories the incident packet, extracts cited fields, verifies every quote in code, proposes actions |
-| Spend Decision        | `gr_df5fd92e7c9b2443` | 3 scripts, 3 agents                       | Budget arithmetic and the ALLOW / HOLD / REJECT route in code; one agent writes the operator brief     |
-| Recovery Verification | `gr_5f798d204bc22d14` | 3 scripts, 1 decision, 3 agents           | Stable-window arithmetic in code, a Jev decision on the evidence, one agent writes the closeout note   |
+| Graph                 | Id                    | Steps                                      | What it does                                                                                           |
+| --------------------- | --------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Evidence Diagnosis v2 | `gr_f0f5b9ba65cde930` | 4 scripts, 4 agents, three evidence routes | Inventories the incident packet, extracts cited fields, verifies every quote in code, proposes actions |
+| Spend Decision        | `gr_df5fd92e7c9b2443` | 3 scripts, 3 agents                        | Budget arithmetic and the ALLOW / HOLD / REJECT route in code; one agent writes the operator brief     |
+| Recovery Verification | `gr_5f798d204bc22d14` | 3 scripts, 1 decision, 3 agents            | Stable-window arithmetic in code, a Jev decision on the evidence, one agent writes the closeout note   |
 
 ## How the work is split
 
@@ -20,6 +20,11 @@ UptimeBuyer's three model-facing operations each run as a SERV graph: a system p
   still breaching); a script turns them into the route.
 - **Agents only where text is written.** Field extraction from manual excerpts, fault hypotheses and the operator
   briefs. Each agent sees only the fields wired into it.
+- **A model per step.** Extraction and the briefs run on the graph's default model (GPT-6-Luna, the cheapest); the one
+  step that ranks fault hypotheses from verified evidence (`propose_sufficient_triage`) is pinned to GPT-5.4 Mini;
+  decisions run on Jev; scripts use no model. A dearer pin (GPT-6-Sol) was refused with HTTP 402: SERV estimates a
+  run's worst-case cost before starting it, and that estimate exceeded the account balance although real runs cost
+  about a cent.
 - **One step fixed without regenerating.** The Spend graph's reject brief wrote minor units next to a currency code
   ("21,900 USD"); the goal of that one agent step was edited in the console and the same graph id now answers
   "USD 219.00 exceeds the cap of USD 185.00".
