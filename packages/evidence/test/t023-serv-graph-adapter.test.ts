@@ -78,9 +78,12 @@ describe('T-023 SERV graph adapter capability and egress boundary', () => {
     expect(Object.keys(body).sort()).toEqual(['instructions', 'model', 'tools']);
     expect(body.model).toBe(GRAPH);
     expect(body.instructions).toBe(request().packetText);
-    expect(body.tools.map((t: { type: string; name: string }) => [t.type, t.name])).toEqual(
-      REASONING_TOOLS.map((t) => ['function', t.name]),
-    );
+    // Only the read tools are offered: a graph that could "submit" would let one agent step bypass its code steps.
+    expect(body.tools.map((t: { type: string; name: string }) => [t.type, t.name])).toEqual([
+      ['function', 'search_evidence'],
+      ['function', 'get_asset_snapshot'],
+    ]);
+    expect(REASONING_TOOLS.map((t) => t.name)).toContain('submit_candidate_schema');
     expect(turn).toEqual({
       kind: 'FINAL',
       content: '{"ok":true}',

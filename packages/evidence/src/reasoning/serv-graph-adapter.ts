@@ -15,6 +15,9 @@ export const SERV_RESPONSES_URL = `${SERV_ORIGIN}/v1/responses`;
 /** A graph id as the console shows it. Anything else (a model name, a URL, a path) is not a graph. */
 export const GRAPH_ID_PATTERN = /^gr_[A-Za-z0-9]{6,64}$/;
 
+/** The one product tool a graph is never offered (see requestBody). */
+export const GRAPH_WITHHELD_TOOL = 'submit_candidate_schema';
+
 type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
 const failure = (reasonCode: string, message = 'The reasoning graph request failed.') =>
@@ -87,7 +90,10 @@ export class ServGraphReasoningAdapter implements ReasonerPort {
 
   /** The exact JSON body sent to SERV (exposed for contract tests). */
   requestBody(req: ReasonerRequest): Record<string, unknown> {
-    const tools = req.tools.map((t) => ({
+    // The graph's own final answer is the proposal (assembled by its script steps). The submit tool is withheld: offered
+    // to a graph, an agent step in the middle of the run "submits" a proposal of its own, around the code steps that
+    // verify citations and echo the binding (seen live: journey j-2026-12-02-serv-graph, rejected BINDING_MISMATCH).
+    const tools = req.tools.filter((t) => t.name !== GRAPH_WITHHELD_TOOL).map((t) => ({
       type: 'function',
       name: t.name,
       description: t.description,
