@@ -1,0 +1,197 @@
+{
+  "type": "object",
+  "properties": {
+    "inputDigest": { "type": "string" },
+    "packet": {
+      "type": "object",
+      "properties": {
+        "packetKind": { "type": "string" },
+        "incident": {
+          "type": "object",
+          "properties": {
+            "incidentId": { "type": "string" },
+            "state": { "type": "string" },
+            "urgency": { "type": "string" },
+            "faultFamilyHypothesis": { "type": "string" },
+            "triggerKind": { "type": "string" }
+          },
+          "required": ["incidentId", "state", "urgency", "faultFamilyHypothesis", "triggerKind"],
+          "additionalProperties": false
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "evidenceRevisionId": { "type": "string" },
+            "revision": { "type": "integer" },
+            "assetRevisionId": { "type": "string" },
+            "policyRevisionId": { "type": ["string", "null"] }
+          },
+          "required": ["evidenceRevisionId", "revision", "assetRevisionId", "policyRevisionId"],
+          "additionalProperties": false
+        },
+        "asset": {
+          "type": "object",
+          "properties": {
+            "manufacturer": { "type": "string" },
+            "model": { "type": "string" },
+            "serial": { "type": ["string", "null"] },
+            "bomRevision": { "type": "string" },
+            "safetyClass": { "type": "string" }
+          },
+          "required": ["manufacturer", "model", "serial", "bomRevision", "safetyClass"],
+          "additionalProperties": false
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "documentRef": { "type": "string" },
+              "role": { "type": "string" },
+              "title": { "type": "string" },
+              "documentRevision": { "type": "string" },
+              "trustLevel": { "type": "string" },
+              "sourceDigest": { "type": "string" }
+            },
+            "required": ["documentRef", "role", "title", "documentRevision", "trustLevel", "sourceDigest"],
+            "additionalProperties": false
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "factKey": { "type": "string" },
+              "status": { "type": "string" },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": { "type": "string" },
+                    "citationIds": { "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["value", "citationIds"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["factKey", "status", "values"],
+            "additionalProperties": false
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "factKey": { "type": "string" },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": { "type": "string" },
+                    "citationIds": { "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["value", "citationIds"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["factKey", "values"],
+            "additionalProperties": false
+          }
+        },
+        "excerpts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "citationId": { "type": "string" },
+              "documentRef": { "type": "string" },
+              "role": { "type": "string" },
+              "title": { "type": "string" },
+              "documentRevision": { "type": "string" },
+              "trustLevel": { "type": "string" },
+              "locator": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "type": "string", "const": "PAGE" },
+                      "page": { "type": "integer" },
+                      "pageEnd": { "type": ["integer", "null"] }
+                    },
+                    "required": ["kind", "page", "pageEnd"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "type": "string", "const": "SECTION" },
+                      "sectionPath": { "type": "string" }
+                    },
+                    "required": ["kind", "sectionPath"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "type": "string", "const": "RECORD" },
+                      "recordKey": { "type": "string" }
+                    },
+                    "required": ["kind", "recordKey"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "type": "string", "const": "TIME_RANGE" },
+                      "fromAt": { "type": "string" },
+                      "toAt": { "type": "string" }
+                    },
+                    "required": ["kind", "fromAt", "toAt"],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "sourceDigest": { "type": "string" },
+              "text": { "type": "string" },
+              "untrustedInstructionFlags": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": [
+              "citationId",
+              "documentRef",
+              "role",
+              "title",
+              "documentRevision",
+              "trustLevel",
+              "locator",
+              "sourceDigest",
+              "text",
+              "untrustedInstructionFlags"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rules": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": [
+        "packetKind",
+        "incident",
+        "binding",
+        "asset",
+        "documents",
+        "facts",
+        "conflicts",
+        "excerpts",
+        "rules"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": ["inputDigest", "packet"],
+  "additionalProperties": false
+}
