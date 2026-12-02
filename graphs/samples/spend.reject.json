@@ -1,0 +1,31 @@
+{
+  "incident": { "incidentId": "inc_demo-spend-0003", "urgency": "CRITICAL", "deadlineAt": "2026-12-02T10:30:00.000Z" },
+  "action": {
+    "kind": "REPLACE_PART",
+    "component": "evaporator fan motor",
+    "partNumber": "5A1-0402",
+    "manufacturer": "Northwind Refrigeration"
+  },
+  "quote": {
+    "merchant": "parts.example-merchant.test",
+    "amountMinor": 21900,
+    "currency": "USD",
+    "expiresAt": "2026-12-02T12:00:00.000Z"
+  },
+  "policy": {
+    "perActionCapMinor": 18500,
+    "sessionCapMinor": 25000,
+    "sessionSpentMinor": 0,
+    "currency": "USD",
+    "allowedMerchants": ["parts.example-merchant.test"],
+    "purpose": "PART_PURCHASE"
+  },
+  "compatibility": {
+    "partNumberMatchesManual": true,
+    "manualPartNumber": "5A1-0402",
+    "safetyClass": "STANDARD",
+    "technicianRequired": false,
+    "citationCount": 2
+  },
+  "now": "2026-12-02T09:45:00.000Z"
+}

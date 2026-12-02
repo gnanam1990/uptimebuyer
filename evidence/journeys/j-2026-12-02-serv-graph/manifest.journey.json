@@ -1,0 +1,45 @@
+{
+  "schema": "real-input-journey.v1",
+  "journeyId": "j-2026-12-02-serv-graph",
+  "sourceSha": "ed3dbf407bcf9a78b230caf42be2f4b13b097143",
+  "startedAt": "2026-12-02T06:59:12.792Z",
+  "endedAt": "2026-12-02T06:59:19.916Z",
+  "parts": {
+    "document": {
+      "origin": "PUBLISHED_DOCUMENT",
+      "journeyId": "j-2026-12-02-serv-graph",
+      "capturedAt": "2026-12-02T06:59:13.726Z",
+      "artifacts": [
+        {
+          "path": "evidence/journeys/j-2026-12-02-serv-graph/XR60CX-GB.pdf",
+          "sha256": "5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f"
+        },
+        {
+          "path": "evidence/journeys/j-2026-12-02-serv-graph/document.json",
+          "sha256": "337025c2fd852b751fb9c13c72f8c303877189794d9c5f2e9c0c33b8484c9283"
+        }
+      ],
+      "facts": {
+        "documentId": "doc_acffe14d-a238-4c2c-b92e-3be611a6c62d",
+        "sha256": "5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+        "sourceUrl": "https://webapps.copeland.com/Dixell/Content/Pages/Manuals/XR-CX/XR60CX/XR60CX-GB.pdf",
+        "pageCount": 5,
+        "extractedSpanCount": 12
+      }
+    }
+  },
+  "notRecorded": [
+    "sensor",
+    "payment",
+    "fulfillment",
+    "recovery",
+    "duplicate",
+    "timeout"
+  ],
+  "context": {
+    "incidentTrigger": "SIMULATED_INPUT (labelled SIMULATOR device in a throwaway database; the sensor part is NOT_RUN)",
+    "tenant": "synthetic tenant in a throwaway database, dropped after the gate ran",
+    "runner": "packages/evidence/test/support/journey-document-reasoning.ts",
+    "reasoningOutcome": "not recorded: SERV_REASONING REJECTED BINDING_MISMATCH"
+  }
+}

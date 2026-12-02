@@ -1,0 +1,62 @@
+{
+  "schema": "journey-redaction-check.v1",
+  "checkedAt": "2026-12-02T07:00:28.576Z",
+  "rules": [
+    "SECRET_VALUE",
+    "AUTHORIZATION_HEADER",
+    "BEARER_TOKEN",
+    "CREDENTIALED_URL",
+    "ENV_DUMP",
+    "SECRET_PATTERN:aws-access-key",
+    "SECRET_PATTERN:github-token",
+    "SECRET_PATTERN:private-key",
+    "SECRET_PATTERN:slack-token",
+    "SECRET_PATTERN:stripe-live-key",
+    "SECRET_PATTERN:anthropic-key",
+    "SECRET_PATTERN:openai-key",
+    "SECRET_PATTERN:generic-assigned-secret"
+  ],
+  "secretValuesChecked": [
+    "SERV_API_KEY"
+  ],
+  "files": [
+    {
+      "path": "evidence/journeys/j-2026-12-02-serv-graph-2/XR60CX-GB.pdf",
+      "sha256": "5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+      "bytes": 1022749,
+      "binary": true
+    },
+    {
+      "path": "evidence/journeys/j-2026-12-02-serv-graph-2/document.json",
+      "sha256": "1a339fbb2333ed72f8562983ad3767530fc116cf78536474c8638d97f7679408",
+      "bytes": 1581,
+      "binary": false
+    },
+    {
+      "path": "evidence/journeys/j-2026-12-02-serv-graph-2/reasoning.json",
+      "sha256": "61821e4ebd64eb62a3f4210916211d49b4eda433fc8788ababa523b99c9e31cc",
+      "bytes": 14593,
+      "binary": false
+    }
+  ],
+  "findings": [],
+  "result": "PASS",
+  "productStore": {
+    "result": "PASS",
+    "files": [
+      {
+        "path": "store:reasoning-input",
+        "sha256": "203d3bd44d2f7a9f4e5807996f00fa57a4c520377f8e9ca212ba85f78b9432fa",
+        "bytes": 19345,
+        "binary": false
+      },
+      {
+        "path": "store:reasoning-output",
+        "sha256": "a81f0200815325baa4f126c6912ae056bda8475e08c648a84fb2b2f42e698399",
+        "bytes": 3006,
+        "binary": false
+      }
+    ],
+    "findings": []
+  }
+}

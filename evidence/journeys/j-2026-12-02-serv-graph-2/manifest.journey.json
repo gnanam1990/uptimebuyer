@@ -1,0 +1,70 @@
+{
+  "schema": "real-input-journey.v1",
+  "journeyId": "j-2026-12-02-serv-graph-2",
+  "sourceSha": "f2d72b10743af2ae671b422f62277fffbb2749cd",
+  "startedAt": "2026-12-02T07:00:19.022Z",
+  "endedAt": "2026-12-02T07:00:28.578Z",
+  "parts": {
+    "document": {
+      "origin": "PUBLISHED_DOCUMENT",
+      "journeyId": "j-2026-12-02-serv-graph-2",
+      "capturedAt": "2026-12-02T07:00:19.885Z",
+      "artifacts": [
+        {
+          "path": "evidence/journeys/j-2026-12-02-serv-graph-2/XR60CX-GB.pdf",
+          "sha256": "5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f"
+        },
+        {
+          "path": "evidence/journeys/j-2026-12-02-serv-graph-2/document.json",
+          "sha256": "1a339fbb2333ed72f8562983ad3767530fc116cf78536474c8638d97f7679408"
+        }
+      ],
+      "facts": {
+        "documentId": "doc_76ed8c2c-980b-434f-a487-22c716314592",
+        "sha256": "5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+        "sourceUrl": "https://webapps.copeland.com/Dixell/Content/Pages/Manuals/XR-CX/XR60CX/XR60CX-GB.pdf",
+        "pageCount": 5,
+        "extractedSpanCount": 12
+      }
+    },
+    "reasoning": {
+      "origin": "SERV_REASONING",
+      "journeyId": "j-2026-12-02-serv-graph-2",
+      "capturedAt": "2026-12-02T07:00:28.448Z",
+      "artifacts": [
+        {
+          "path": "evidence/journeys/j-2026-12-02-serv-graph-2/reasoning.json",
+          "sha256": "61821e4ebd64eb62a3f4210916211d49b4eda433fc8788ababa523b99c9e31cc"
+        },
+        {
+          "path": "evidence/journeys/j-2026-12-02-serv-graph-2/redaction-check.json",
+          "sha256": "a1565b68558f3dc1665621a06b648ea7609812d1462e5d04417a68f8d8d8722f"
+        }
+      ],
+      "facts": {
+        "runId": "rsn_8b8f1b70-2278-4006-a7a3-7bdf777c4888",
+        "runStatus": "COMPLETED",
+        "proposalId": "rpr_58badb5a-d662-4ba2-9984-99c70828824b",
+        "model": "gr_f0f5b9ba65cde930",
+        "responseIds": [
+          "resp_bd5e4ccb-4a9d-4108-939e-3803c2b1b20f"
+        ],
+        "costUsd": "0.019480"
+      }
+    }
+  },
+  "notRecorded": [
+    "sensor",
+    "payment",
+    "fulfillment",
+    "recovery",
+    "duplicate",
+    "timeout"
+  ],
+  "context": {
+    "incidentTrigger": "SIMULATED_INPUT (labelled SIMULATOR device in a throwaway database; the sensor part is NOT_RUN)",
+    "tenant": "synthetic tenant in a throwaway database, dropped after the gate ran",
+    "runner": "packages/evidence/test/support/journey-document-reasoning.ts",
+    "reasoningOutcome": "COMPLETED"
+  }
+}

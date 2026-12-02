@@ -1,0 +1,117 @@
+{
+  "schema": "journey-reasoning-record.v1",
+  "journeyId": "j-2026-12-02-serv-graph",
+  "origin": "SERV_REASONING",
+  "adapter": "SERV_REASONING",
+  "resultOrigin": "SERV_REASONING",
+  "endpoint": "https://inference-api.openserv.ai/v1/responses",
+  "modelRequested": "gr_f0f5b9ba65cde930",
+  "graph": {
+    "graphId": "gr_f0f5b9ba65cde930",
+    "kind": "SERV graph (Graph Sharding): agent, decision and script steps generated from one system prompt",
+    "promptFile": "graphs/diagnosis.prompt.txt",
+    "promptSha256": "1c18e4960d033088b441cd428aff9d95b179fd9cfa94f8426537045ddbccf387",
+    "outputSchemaFile": "graphs/diagnosis.output-schema.json"
+  },
+  "reasoningEffort": null,
+  "modelEchoed": "gr_f0f5b9ba65cde930",
+  "modelVersion": null,
+  "reasoningRunId": "rsn_34857736-c13f-4b7f-855e-89e9394f2441",
+  "status": "REJECTED",
+  "disposition": "REJECTED",
+  "capability": {
+    "kind": "ELIGIBLE"
+  },
+  "failureReason": null,
+  "rejectionReasons": [
+    "BINDING_MISMATCH"
+  ],
+  "injectionFlags": [],
+  "turns": 1,
+  "toolCalls": 1,
+  "latencyMs": 6165,
+  "startedAt": "2026-12-02T06:59:13.737Z",
+  "completedAt": "2026-12-02T06:59:19.893Z",
+  "usage": {
+    "promptTokens": 16661,
+    "completionTokens": 643
+  },
+  "pricing": {
+    "source": "upper bound: every reported token priced at the serv-mini catalog rate; the console shows the actual charge",
+    "cents": {
+      "input": 100,
+      "output": 600
+    },
+    "promptMicrosPerMillion": "1000000",
+    "completionMicrosPerMillion": "6000000"
+  },
+  "costMicros": "20519",
+  "costUsd": "0.020519",
+  "budget": {
+    "maxCostMicros": "250000",
+    "maxCostUsd": "0.250000",
+    "maxRunTokens": 120000,
+    "authorizedCapUsd": "1.000000"
+  },
+  "digests": {
+    "inputDigest": "reasoning-input.v1:sha256:295226279f5e5997c5f9833984cf36513174cc6fa152e960fd9f92930b86f653",
+    "outputDigest": "sha256:e15b64ef8ad96cfc80f055909d46bcb456fdc304382d27e437a8331d9fe10d21",
+    "configDigest": "reasoning-config.v1:sha256:9f8f13eb35185e4aad90a1c2b68680530c7b824291a486919dfdbd1433f224cc",
+    "promptTemplateDigest": "reasoning-prompt.v1:sha256:f83d9793740d648cf251485da8a96d90957508ea2e96b500fdf4243842083cce"
+  },
+  "exchanges": [
+    {
+      "seq": 1,
+      "url": "https://inference-api.openserv.ai/v1/responses",
+      "method": "POST",
+      "requestHeaderNames": [
+        "accept",
+        "authorization",
+        "content-type"
+      ],
+      "requestSha256": "63fbea60699549256c7fbab026f4a20787bd35fc38055a9bc6399e4ce9183c70",
+      "requestBytes": 24264,
+      "sentAt": "2026-12-02T06:59:13.755Z",
+      "endedAt": "2026-12-02T06:59:19.873Z",
+      "status": 200,
+      "transportError": null,
+      "responseSha256": "aa39ff422dd4a3a12e8b9d61445f317a2c12dd2b51c5f41a08c515f2d965bbe7",
+      "responseBytes": 1853,
+      "response": {
+        "parsed": true,
+        "id": "resp_0a51d809-e251-4fb0-ae50-bc0ea4a65a68_1",
+        "model": "gr_f0f5b9ba65cde930",
+        "systemFingerprint": null,
+        "created": 1796194759,
+        "finishReason": "completed",
+        "usage": {
+          "input_tokens": 16661,
+          "output_tokens": 643,
+          "total_tokens": 17304,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "content": null,
+        "refusal": null,
+        "toolCalls": [
+          {
+            "id": "call_490136e986523832589d5688",
+            "name": "submit_candidate_schema",
+            "arguments": "{\"proposal\":{\"schemaVersion\":1,\"incidentId\":\"inc_redacted\",\"evidenceRevisionId\":\"evr_redacted\",\"inputDigest\":\"reasoning-input.v1:sha256:0000000000000000000000000000000000000000000000000000000000000000\",\"faultHypotheses\":[{\"code\":\"UNKNOWN\",\"rationale\":\"The excerpts describe controller operation and alarm behavior but provide no incident symptom or observed failure to support a specific fault.\",\"citationIds\":[]}],\"extractedFields\":[],\"candidateActions\":[{\"kind\":\"DIAGNOSTIC\",\"component\":\"controller and refrigeration system\",\"partNumber\":null,\"manufacturer\":null,\"evidenceFor\":[\"cit_bfa550da-367a-4810-942a-fe134b8e50f6\",\"cit_5bd5f8ed-7b3f-4dc9-bb51-4faee6db5d62\",\"cit_f2c7fe94-1d7e-4ffc-88cb-6533f1fecb25\"],\"evidenceAgainst\":[],\"missingFields\":[\"OEM_PART_NUMBER\"],\"compatibilityClaim\":\"CANDIDATE_ONLY\"}],\"conflicts\":[],\"uncertainty\":[\"MISSING_PART_NUMBER\",\"SINGLE_SOURCE\",\"INSUFFICIENT_EVIDENCE\"],\"providerQueries\":[{\"kind\":\"TECHNICIAN\",\"component\":\"refrigeration system\",\"partNumber\":null}],\"confidencePpm\":200000,\"summary\":\"Evidence contains a controller manual but no reported incident symptom, so no specific fault or replacement part is established. A diagnostic evaluation is a proposal only; confirm asset and service details before any work.\"}}"
+          }
+        ]
+      },
+      "errorBody": null
+    }
+  ],
+  "responseIds": [
+    "resp_0a51d809-e251-4fb0-ae50-bc0ea4a65a68_1"
+  ],
+  "proposal": null,
+  "citations": [],
+  "note": "Request bodies are not exported (digests only); they are the product packet built from this manual and the synthetic incident."
+}

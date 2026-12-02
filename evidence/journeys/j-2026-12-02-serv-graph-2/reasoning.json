@@ -1,0 +1,275 @@
+{
+  "schema": "journey-reasoning-record.v1",
+  "journeyId": "j-2026-12-02-serv-graph-2",
+  "origin": "SERV_REASONING",
+  "adapter": "SERV_REASONING",
+  "resultOrigin": "SERV_REASONING",
+  "endpoint": "https://inference-api.openserv.ai/v1/responses",
+  "modelRequested": "gr_f0f5b9ba65cde930",
+  "graph": {
+    "graphId": "gr_f0f5b9ba65cde930",
+    "kind": "SERV graph (Graph Sharding): agent, decision and script steps generated from one system prompt",
+    "promptFile": "graphs/diagnosis.prompt.txt",
+    "promptSha256": "1c18e4960d033088b441cd428aff9d95b179fd9cfa94f8426537045ddbccf387",
+    "outputSchemaFile": "graphs/diagnosis.output-schema.json"
+  },
+  "reasoningEffort": null,
+  "modelEchoed": "gr_f0f5b9ba65cde930",
+  "modelVersion": null,
+  "reasoningRunId": "rsn_8b8f1b70-2278-4006-a7a3-7bdf777c4888",
+  "status": "COMPLETED",
+  "disposition": "PROPOSAL_ONLY",
+  "capability": {
+    "kind": "ELIGIBLE"
+  },
+  "failureReason": null,
+  "rejectionReasons": [],
+  "injectionFlags": [],
+  "turns": 1,
+  "toolCalls": 0,
+  "latencyMs": 8560,
+  "startedAt": "2026-12-02T07:00:19.897Z",
+  "completedAt": "2026-12-02T07:00:28.448Z",
+  "usage": {
+    "promptTokens": 14164,
+    "completionTokens": 886
+  },
+  "pricing": {
+    "source": "upper bound: every reported token priced at the serv-mini catalog rate; the console shows the actual charge",
+    "cents": {
+      "input": 100,
+      "output": 600
+    },
+    "promptMicrosPerMillion": "1000000",
+    "completionMicrosPerMillion": "6000000"
+  },
+  "costMicros": "19480",
+  "costUsd": "0.019480",
+  "budget": {
+    "maxCostMicros": "250000",
+    "maxCostUsd": "0.250000",
+    "maxRunTokens": 120000,
+    "authorizedCapUsd": "1.000000"
+  },
+  "digests": {
+    "inputDigest": "reasoning-input.v1:sha256:b198722b8eb2e96682847822e2d2548a1c16cfac5924ef6f03923a0fd60d4c5b",
+    "outputDigest": "sha256:a81f0200815325baa4f126c6912ae056bda8475e08c648a84fb2b2f42e698399",
+    "configDigest": "reasoning-config.v1:sha256:9f8f13eb35185e4aad90a1c2b68680530c7b824291a486919dfdbd1433f224cc",
+    "promptTemplateDigest": "reasoning-prompt.v1:sha256:f83d9793740d648cf251485da8a96d90957508ea2e96b500fdf4243842083cce"
+  },
+  "exchanges": [
+    {
+      "seq": 1,
+      "url": "https://inference-api.openserv.ai/v1/responses",
+      "method": "POST",
+      "requestHeaderNames": [
+        "accept",
+        "authorization",
+        "content-type"
+      ],
+      "requestSha256": "911cbf91f2444196effb6832d168115d48b79172d647d58150708f986ab71230",
+      "requestBytes": 18678,
+      "sentAt": "2026-12-02T07:00:19.919Z",
+      "endedAt": "2026-12-02T07:00:28.418Z",
+      "status": 200,
+      "transportError": null,
+      "responseSha256": "b09e667ec3d141ba217589304dc5d014c238a2ba9a0e3a175f726154fb0f31b4",
+      "responseBytes": 6056,
+      "response": {
+        "parsed": true,
+        "id": "resp_bd5e4ccb-4a9d-4108-939e-3803c2b1b20f",
+        "model": "gr_f0f5b9ba65cde930",
+        "systemFingerprint": null,
+        "created": 1796194828,
+        "finishReason": "completed",
+        "usage": {
+          "input_tokens": 14164,
+          "output_tokens": 886,
+          "total_tokens": 15050,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 391
+          }
+        },
+        "content": "{\"schemaVersion\":1,\"incidentId\":\"inc_4404c641-7f9b-4b55-b28b-5efd716dcd18\",\"evidenceRevisionId\":\"evr_7be3111d-83c2-4f9a-bb32-f2bdbe4e3dd7\",\"inputDigest\":\"reasoning-input.v1:sha256:b198722b8eb2e96682847822e2d2548a1c16cfac5924ef6f03923a0fd60d4c5b\",\"faultHypotheses\":[{\"code\":\"UNKNOWN\",\"rationale\":\"The provided evidence contains controller documentation but no incident symptom or observed fault to support a specific diagnosis.\",\"citationIds\":[]}],\"extractedFields\":[{\"field\":\"MODEL\",\"component\":null,\"value\":\"XR60CX\",\"citations\":[{\"citationId\":\"cit_34247e51-f163-4c1b-8437-d7e3461fd426\",\"sourceDigest\":\"sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f\",\"locator\":{\"kind\":\"PAGE\",\"page\":1,\"pageEnd\":null},\"quote\":\"Digital controller with defrost and fans management\\n XR\\n60CX\"}]},{\"field\":\"WARNING\",\"component\":null,\"value\":\"Loads connected to the normally closed contacts of the relays are always supplied and under voltage, even if the instrument is in stand by mode.\",\"citations\":[{\"citationId\":\"cit_291f2dc8-17e4-4eae-a650-c2fe4414b341\",\"sourceDigest\":\"sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f\",\"locator\":{\"kind\":\"PAGE\",\"page\":2,\"pageEnd\":null},\"quote\":\"WARNING: Loads connected to the normally closed contacts of the relays are always\\nsupplied and under voltage, even if the instrument is in stand by mode.\"}]},{\"field\":\"PROCEDURE\",\"component\":\"probe\",\"value\":\"Check connections before replacing the probe.\",\"citations\":[{\"citationId\":\"cit_3290e561-6c6a-42f5-a7e1-bd7e8acb3ab6\",\"sourceDigest\":\"sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f\",\"locator\":{\"kind\":\"PAGE\",\"page\":4,\"pageEnd\":null},\"quote\":\"Check connections\\nbefore replacing the probe.\"}]}],\"candidateActions\":[{\"kind\":\"DIAGNOSTIC\",\"component\":\"temperature probe connections and controller operation\",\"partNumber\":null,\"manufacturer\":null,\"evidenceFor\":[\"cit_3290e561-6c6a-42f5-a7e1-bd7e8acb3ab6\",\"cit_34247e51-f163-4c1b-8437-d7e3461fd426\"],\"evidenceAgainst\":[],\"missingFields\":[\"OEM_PART_NUMBER\"],\"compatibilityClaim\":\"CANDIDATE_ONLY\"}],\"conflicts\":[],\"uncertainty\":[\"MISSING_PART_NUMBER\",\"SINGLE_SOURCE\",\"INSUFFICIENT_EVIDENCE\"],\"providerQueries\":[{\"kind\":\"TECHNICIAN\",\"component\":\"temperature probe and controller diagnostics\",\"partNumber\":null}],\"confidencePpm\":1000000,\"summary\":\"Controller model XR60CX is documented, including guidance to check probe connections before replacement. No incident symptom or observed fault is provided; further diagnosis is needed. No part replacement or compatibility determination is proposed.\"}",
+        "refusal": null,
+        "toolCalls": []
+      },
+      "errorBody": null
+    }
+  ],
+  "responseIds": [
+    "resp_bd5e4ccb-4a9d-4108-939e-3803c2b1b20f"
+  ],
+  "proposal": {
+    "proposalId": "rpr_58badb5a-d662-4ba2-9984-99c70828824b",
+    "proposalDigest": "reasoning-proposal.v1:sha256:34b960a6261a037251c340ec8f29e53879670ccd319b4083ad09983ed8be142d",
+    "authority": "NONE",
+    "label": "MODEL PROPOSAL",
+    "lifecycle": "CURRENT",
+    "verification": {
+      "proposalDigestMatches": true,
+      "candidateDigestsMatch": true
+    },
+    "reviewReasons": [],
+    "candidates": [
+      {
+        "kind": "DIAGNOSTIC",
+        "index": 0,
+        "component": "temperature probe connections and controller operation",
+        "conflicted": false,
+        "partNumber": null,
+        "candidateDigest": "candidate-action.v1:sha256:75fff52a84b25869a0e2dd70374ae24531b8f689a6fca4e168d58e3a1bacf650",
+        "compatibilityClaim": "CANDIDATE_ONLY"
+      }
+    ],
+    "body": {
+      "schemaVersion": 1,
+      "incidentId": "inc_4404c641-7f9b-4b55-b28b-5efd716dcd18",
+      "evidenceRevisionId": "evr_7be3111d-83c2-4f9a-bb32-f2bdbe4e3dd7",
+      "inputDigest": "reasoning-input.v1:sha256:b198722b8eb2e96682847822e2d2548a1c16cfac5924ef6f03923a0fd60d4c5b",
+      "faultHypotheses": [
+        {
+          "code": "UNKNOWN",
+          "rationale": "The provided evidence contains controller documentation but no incident symptom or observed fault to support a specific diagnosis.",
+          "citationIds": []
+        }
+      ],
+      "extractedFields": [
+        {
+          "field": "MODEL",
+          "component": null,
+          "value": "XR60CX",
+          "citations": [
+            {
+              "citationId": "cit_34247e51-f163-4c1b-8437-d7e3461fd426",
+              "sourceDigest": "sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+              "locator": {
+                "kind": "PAGE",
+                "page": 1,
+                "pageEnd": null
+              },
+              "quote": "Digital controller with defrost and fans management\n XR\n60CX"
+            }
+          ]
+        },
+        {
+          "field": "WARNING",
+          "component": null,
+          "value": "Loads connected to the normally closed contacts of the relays are always supplied and under voltage, even if the instrument is in stand by mode.",
+          "citations": [
+            {
+              "citationId": "cit_291f2dc8-17e4-4eae-a650-c2fe4414b341",
+              "sourceDigest": "sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+              "locator": {
+                "kind": "PAGE",
+                "page": 2,
+                "pageEnd": null
+              },
+              "quote": "WARNING: Loads connected to the normally closed contacts of the relays are always\nsupplied and under voltage, even if the instrument is in stand by mode."
+            }
+          ]
+        },
+        {
+          "field": "PROCEDURE",
+          "component": "probe",
+          "value": "Check connections before replacing the probe.",
+          "citations": [
+            {
+              "citationId": "cit_3290e561-6c6a-42f5-a7e1-bd7e8acb3ab6",
+              "sourceDigest": "sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+              "locator": {
+                "kind": "PAGE",
+                "page": 4,
+                "pageEnd": null
+              },
+              "quote": "Check connections\nbefore replacing the probe."
+            }
+          ]
+        }
+      ],
+      "candidateActions": [
+        {
+          "kind": "DIAGNOSTIC",
+          "component": "temperature probe connections and controller operation",
+          "partNumber": null,
+          "manufacturer": null,
+          "evidenceFor": [
+            "cit_3290e561-6c6a-42f5-a7e1-bd7e8acb3ab6",
+            "cit_34247e51-f163-4c1b-8437-d7e3461fd426"
+          ],
+          "evidenceAgainst": [],
+          "missingFields": [
+            "OEM_PART_NUMBER"
+          ],
+          "compatibilityClaim": "CANDIDATE_ONLY"
+        }
+      ],
+      "conflicts": [],
+      "uncertainty": [
+        "MISSING_PART_NUMBER",
+        "SINGLE_SOURCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "providerQueries": [
+        {
+          "kind": "TECHNICIAN",
+          "component": "temperature probe and controller diagnostics",
+          "partNumber": null
+        }
+      ],
+      "confidencePpm": 1000000,
+      "summary": "Controller model XR60CX is documented, including guidance to check probe connections before replacement. No incident symptom or observed fault is provided; further diagnosis is needed. No part replacement or compatibility determination is proposed."
+    }
+  },
+  "citations": [
+    {
+      "citationId": "cit_34247e51-f163-4c1b-8437-d7e3461fd426",
+      "verified": true,
+      "documentId": "doc_76ed8c2c-980b-434f-a487-22c716314592",
+      "title": "Dixell XR60CX Installing and Operating Instructions (GB)",
+      "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+      "locator": {
+        "kind": "PAGE",
+        "page": 1,
+        "pageEnd": null
+      },
+      "sourceDigest": "sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+      "spanText": "1592020060 XR60CX GB m&M r1.1 27.04.2015\n XR60C\nX\n 1\n/\n5\n  Digital controller with defrost and fans management\n XR\n60CX\n  CONTENTS\n 1.\n GENERAL WARNING\n ________________________________\n________________________\n 1\n 2.\n GENERAL DESCRIPTION\n ________________________________\n____________________\n 1\n 3.\n CONTROLLING LOADS\n ________________________________\n______________________\n 1\n 4.\n FRONT PAN\nEL COMMANDS\n ________________________________\n__________________\n 1\n 5.\n MAX & MIN TEMPERATUR\nE MEMORIZATION\n ________________________________\n____\n 1\n 6.\n MAIN FUNCTIONS\n ________________________________\n…",
+      "spanChars": 3989
+    },
+    {
+      "citationId": "cit_291f2dc8-17e4-4eae-a650-c2fe4414b341",
+      "verified": true,
+      "documentId": "doc_76ed8c2c-980b-434f-a487-22c716314592",
+      "title": "Dixell XR60CX Installing and Operating Instructions (GB)",
+      "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+      "locator": {
+        "kind": "PAGE",
+        "page": 2,
+        "pageEnd": null
+      },
+      "sourceDigest": "sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+      "spanText": "  WARNING: Loads connected to the normally closed contacts of the relays are always\nsupplied and under voltage, even if the instrument is in stand by mode.\n 7.\n PARAMETERS\n REGULATION\n Hy Differential\n: (0,1 ÷ 25,5°C / 1÷255 °F) I\nntervention differential for set point. Compressor Cut IN\nis Set Point\n+\n d\nifferential (Hy). Compressor Cut OUT is when the temperature reaches the set\npoint.\n LS  Minimum set point:\n (\n-\n 50°C÷SET/\n-\n58°F÷SET): Sets the minimum value for the set point.\n US Maximu\nm set point:\n(SET÷110°C/ SET÷230°F). Set the maximum value for set point.\n Ot  Thermostat probe calibra…",
+      "spanChars": 3980
+    },
+    {
+      "citationId": "cit_3290e561-6c6a-42f5-a7e1-bd7e8acb3ab6",
+      "verified": true,
+      "documentId": "doc_76ed8c2c-980b-434f-a487-22c716314592",
+      "title": "Dixell XR60CX Installing and Operating Instructions (GB)",
+      "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+      "locator": {
+        "kind": "PAGE",
+        "page": 4,
+        "pageEnd": null
+      },
+      "sourceDigest": "sha256:5b6f58295e0bbb4ba547fdd6d3b80509f2d5ccf7e6879ddbcd077d8855fe095f",
+      "spanText": "1592020060 XR60CX GB m&M r1.1 27.04.2015\n XR60C\nX\n 4\n/\n5\n  Message\n Cause\n Outputs\n “P3”\n Third probe  failure\n Outputs unchanged\n “\nP4\n”\n Fourth\n probe  failure\n Outputs unchanged\n “HA”\n Maximum temperature alarm\n Outputs unchanged.\n “LA”\n Minimum\ntemperature alarm\n Outputs unchanged.\n \"HA2\"\n Condenser high temperature\n It depends on the “Ac2” parameter\n \"LA2\"\n Condenser low temperature\n It depends on the “bLL” parameter\n “dA”\n Door open\n Compressor and fans restarts\n “EA”\n External alarm\n Output unchanged\n.\n “CA”\n Serious external alarm (i1F=bAL)\n All outputs OFF.\n “CA”\n Pressure switch alar…",
+      "spanChars": 3999
+    }
+  ],
+  "note": "Request bodies are not exported (digests only); they are the product packet built from this manual and the synthetic incident."
+}

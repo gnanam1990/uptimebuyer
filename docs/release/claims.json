@@ -178,7 +178,7 @@
     },
     {
       "id": "C-021",
-      "text": "A real SERV Reasoning (OpenServ) run returning a validated cited proposal on a real document, as part of a complete real-input journey: NOT_RUN (the claim maps to T-058, which stays NOT_RUN until one journey passes every part). Recorded so far: journey j-2026-11-12-serv-document-2 (source commit 28d05f0) ingested the published Dixell XR60CX manual with parser v3 and made one real serv-mini run; the product's citation validation accepted its proposal (COMPLETED, a MODEL PROPOSAL with no authority, 7 citations re-opened and verified, $0.024365), so the journey gate reads document PASS and reasoning PASS. The earlier journey j-2026-11-12-serv-document (ca59099) made one run whose proposal the product REJECTED (CITATION_OUT_OF_RANGE, CITATION_QUOTE_MISMATCH). Sensor, payment, fulfillment, recovery, duplicate and timeout parts are NOT_RUN. Local tests still use a contract-fake adapter.",
+      "text": "A real SERV Reasoning (OpenServ) run returning a validated cited proposal on a real document, as part of a complete real-input journey: NOT_RUN (the claim maps to T-058, which stays NOT_RUN until one journey passes every part). Recorded so far: journey j-2026-11-12-serv-document-2 (source commit 28d05f0) ingested the published Dixell XR60CX manual with parser v3 and made one real serv-mini run; the product's citation validation accepted its proposal (COMPLETED, a MODEL PROPOSAL with no authority, 7 citations re-opened and verified, $0.024365), so the journey gate reads document PASS and reasoning PASS. The earlier journey j-2026-11-12-serv-document (ca59099) made one run whose proposal the product REJECTED (CITATION_OUT_OF_RANGE, CITATION_QUOTE_MISMATCH). In the Expansion Round the same reasoning step was also run through a SERV graph (Graph Sharding): journey j-2026-12-02-serv-graph-2 called the diagnosis graph gr_f0f5b9ba65cde930 once over the same manual and the product accepted its proposal (COMPLETED, 3 citations re-opened and verified, cost upper bound $0.019480), so that journey's gate also reads document PASS and reasoning PASS; the first graph journey j-2026-12-02-serv-graph was REJECTED (BINDING_MISMATCH: an agent step submitted a proposal of its own through the submit tool, which graphs are no longer offered). Sensor, payment, fulfillment, recovery, duplicate and timeout parts are NOT_RUN. Local tests still use a contract-fake adapter.",
       "status": "NOT_RUN",
       "layer": "REAL_WORLD",
       "coverageIds": ["T-058", "FR-22"],
@@ -188,7 +188,11 @@
         "docs/release/evidence/t058-journey-j-2026-11-12-serv-document-2.gate.json",
         "evidence/journeys/j-2026-11-12-serv-document/manifest.journey.json",
         "evidence/journeys/j-2026-11-12-serv-document/reasoning.json",
-        "docs/release/evidence/t058-journey-j-2026-11-12-serv-document.gate.json"
+        "docs/release/evidence/t058-journey-j-2026-11-12-serv-document.gate.json",
+        "evidence/journeys/j-2026-12-02-serv-graph-2/manifest.journey.json",
+        "evidence/journeys/j-2026-12-02-serv-graph-2/reasoning.json",
+        "docs/release/evidence/t058-journey-j-2026-12-02-serv-graph-2.gate.json",
+        "evidence/journeys/j-2026-12-02-serv-graph/reasoning.json"
       ]
     },
     {
