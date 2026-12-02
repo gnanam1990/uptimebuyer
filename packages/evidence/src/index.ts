@@ -63,6 +63,12 @@ export * from './reasoning/schema.js';
 export * from './reasoning/port.js';
 export { REASONING_TOOLS, TOOL_NAMES, SearchEvidenceArgsSchema } from './reasoning/tools.js';
 export { SERV_CHAT_COMPLETIONS_URL, SERV_ORIGIN, ServReasoningAdapter, type ServAdapterOptions } from './reasoning/serv-adapter.js';
+export {
+  GRAPH_ID_PATTERN,
+  SERV_RESPONSES_URL,
+  ServGraphReasoningAdapter,
+  type ServGraphAdapterOptions,
+} from './reasoning/serv-graph-adapter.js';
 export { ContractFakeReasoner, type FakeScript } from './reasoning/contract-fake.js';
 export {
   PROMPT_TEMPLATE_DIGEST,

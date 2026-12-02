@@ -207,7 +207,7 @@ export class ServReasoningAdapter implements ReasonerPort {
   }
 }
 
-async function readBounded(res: Response, max: number, controller: AbortController): Promise<string> {
+export async function readBounded(res: Response, max: number, controller: AbortController): Promise<string> {
   const declared = Number(res.headers.get('content-length') ?? NaN);
   if (Number.isFinite(declared) && declared > max) {
     controller.abort();

@@ -1,0 +1,255 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "number", "const": 1 },
+    "incidentId": { "type": "string", "pattern": "^inc_[A-Za-z0-9][A-Za-z0-9-]{3,63}$" },
+    "evidenceRevisionId": { "type": "string", "pattern": "^evr_[A-Za-z0-9][A-Za-z0-9-]{3,63}$" },
+    "inputDigest": { "type": "string", "pattern": "^reasoning-input\\.v1:sha256:[0-9a-f]{64}$" },
+    "faultHypotheses": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "REFRIGERATION_TEMPERATURE_HIGH",
+              "EVAPORATOR_FAN_FAILURE",
+              "CONDENSER_FAN_FAILURE",
+              "COMPRESSOR_FAILURE",
+              "DEFROST_FAILURE",
+              "DOOR_SEAL_FAILURE",
+              "CONTROLLER_FAILURE",
+              "REFRIGERANT_LEAK",
+              "POWER_SUPPLY_FAILURE",
+              "SENSOR_FAULT",
+              "UNKNOWN"
+            ]
+          },
+          "rationale": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "citationIds": {
+            "maxItems": 8,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^cit_[A-Za-z0-9][A-Za-z0-9-]{3,63}$" }
+          }
+        },
+        "required": ["code", "rationale", "citationIds"],
+        "additionalProperties": false
+      }
+    },
+    "extractedFields": {
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "MANUFACTURER",
+              "MODEL",
+              "SERIAL",
+              "OEM_PART_NUMBER",
+              "REFRIGERANT",
+              "RATED_VOLTAGE",
+              "PROCEDURE",
+              "WARNING",
+              "SYMPTOM"
+            ]
+          },
+          "component": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 120 }, { "type": "null" }] },
+          "value": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "citations": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "citationId": { "type": "string", "pattern": "^cit_[A-Za-z0-9][A-Za-z0-9-]{3,63}$" },
+                "sourceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+                "locator": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": { "type": "string", "const": "PAGE" },
+                        "page": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+                        "pageEnd": {
+                          "anyOf": [
+                            { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+                            { "type": "null" }
+                          ]
+                        }
+                      },
+                      "required": ["kind", "page", "pageEnd"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": { "type": "string", "const": "SECTION" },
+                        "sectionPath": { "type": "string", "minLength": 1, "maxLength": 256 }
+                      },
+                      "required": ["kind", "sectionPath"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": { "type": "string", "const": "RECORD" },
+                        "recordKey": { "type": "string", "minLength": 1, "maxLength": 256 }
+                      },
+                      "required": ["kind", "recordKey"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": { "type": "string", "const": "TIME_RANGE" },
+                        "fromAt": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+                        },
+                        "toAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" }
+                      },
+                      "required": ["kind", "fromAt", "toAt"],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "quote": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 300 }, { "type": "null" }] }
+              },
+              "required": ["citationId", "sourceDigest", "locator", "quote"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["field", "component", "value", "citations"],
+        "additionalProperties": false
+      }
+    },
+    "candidateActions": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["REPLACE_PART", "SERVICE_VISIT", "DIAGNOSTIC", "TEMPORARY_CONTAINMENT"]
+          },
+          "component": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 120 }, { "type": "null" }] },
+          "partNumber": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 60 }, { "type": "null" }] },
+          "manufacturer": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 200 }, { "type": "null" }] },
+          "evidenceFor": {
+            "maxItems": 8,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^cit_[A-Za-z0-9][A-Za-z0-9-]{3,63}$" }
+          },
+          "evidenceAgainst": {
+            "maxItems": 8,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^cit_[A-Za-z0-9][A-Za-z0-9-]{3,63}$" }
+          },
+          "missingFields": {
+            "maxItems": 9,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "OEM_PART_NUMBER",
+                "SERIAL",
+                "MODEL",
+                "RATED_VOLTAGE",
+                "REFRIGERANT",
+                "DIMENSIONS",
+                "CERTIFICATION",
+                "WARRANTY_STATUS",
+                "APPROVED_VENDOR"
+              ]
+            }
+          },
+          "compatibilityClaim": { "type": "string", "const": "CANDIDATE_ONLY" }
+        },
+        "required": [
+          "kind",
+          "component",
+          "partNumber",
+          "manufacturer",
+          "evidenceFor",
+          "evidenceAgainst",
+          "missingFields",
+          "compatibilityClaim"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conflicts": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "factKey": { "type": "string", "minLength": 1, "maxLength": 90 },
+          "citationIds": {
+            "maxItems": 8,
+            "type": "array",
+            "items": { "type": "string", "pattern": "^cit_[A-Za-z0-9][A-Za-z0-9-]{3,63}$" }
+          }
+        },
+        "required": ["factKey", "citationIds"],
+        "additionalProperties": false
+      }
+    },
+    "uncertainty": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "CONFLICTING_SOURCES",
+          "MISSING_SERIAL",
+          "MISSING_MODEL",
+          "MISSING_PART_NUMBER",
+          "SINGLE_SOURCE",
+          "STALE_DOCUMENT",
+          "UNTRUSTED_INSTRUCTIONS_PRESENT",
+          "INSUFFICIENT_EVIDENCE"
+        ]
+      }
+    },
+    "providerQueries": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["PART_AVAILABILITY", "TECHNICIAN"] },
+          "component": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 120 }, { "type": "null" }] },
+          "partNumber": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 60 }, { "type": "null" }] }
+        },
+        "required": ["kind", "component", "partNumber"],
+        "additionalProperties": false
+      }
+    },
+    "confidencePpm": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 1000 }
+  },
+  "required": [
+    "schemaVersion",
+    "incidentId",
+    "evidenceRevisionId",
+    "inputDigest",
+    "faultHypotheses",
+    "extractedFields",
+    "candidateActions",
+    "conflicts",
+    "uncertainty",
+    "providerQueries",
+    "confidencePpm",
+    "summary"
+  ],
+  "additionalProperties": false
+}

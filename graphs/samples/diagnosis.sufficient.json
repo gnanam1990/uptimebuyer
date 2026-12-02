@@ -1,0 +1,89 @@
+{
+  "inputDigest": "reasoning-input.v1:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "packet": {
+    "packetKind": "uptimebuyer.incident-packet.v1",
+    "incident": {
+      "incidentId": "inc_demo-diagnosis-0001",
+      "state": "TRIAGE",
+      "urgency": "CRITICAL",
+      "faultFamilyHypothesis": "REFRIGERATION_TEMPERATURE_HIGH",
+      "triggerKind": "THRESHOLD_BREACH"
+    },
+    "binding": {
+      "evidenceRevisionId": "evr_demo-0001",
+      "revision": 1,
+      "assetRevisionId": "arv_demo-0001",
+      "policyRevisionId": null
+    },
+    "asset": {
+      "manufacturer": "Dixell",
+      "model": "XR60CX",
+      "serial": null,
+      "bomRevision": "NO-BOM-SUPPLIED",
+      "safetyClass": "STANDARD"
+    },
+    "documents": [
+      {
+        "documentRef": "doc_demo-xr60cx",
+        "role": "MANUAL",
+        "title": "Dixell XR60CX Installing and Operating Instructions",
+        "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+        "trustLevel": "OEM_PUBLICATION",
+        "sourceDigest": "sha256:5b6f582900000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "facts": [],
+    "conflicts": [],
+    "excerpts": [
+      {
+        "citationId": "cit_demo-0001",
+        "documentRef": "doc_demo-xr60cx",
+        "role": "MANUAL",
+        "title": "Dixell XR60CX Installing and Operating Instructions",
+        "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+        "trustLevel": "OEM_PUBLICATION",
+        "locator": { "kind": "PAGE", "page": 1, "pageEnd": null },
+        "sourceDigest": "sha256:5b6f582900000000000000000000000000000000000000000000000000000000",
+        "text": "Model XR60CX, format 32x74 mm, is microprocessor based controller, suitable for applications on medium or low temperature ventilated refrigerating units. It has three relay outputs to control compressor, fan, and defrost, which can be either electrical or reverse cycle (hot gas).",
+        "untrustedInstructionFlags": []
+      },
+      {
+        "citationId": "cit_demo-0002",
+        "documentRef": "doc_demo-xr60cx",
+        "role": "MANUAL",
+        "title": "Dixell XR60CX Installing and Operating Instructions",
+        "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+        "trustLevel": "OEM_PUBLICATION",
+        "locator": { "kind": "PAGE", "page": 4, "pageEnd": null },
+        "sourceDigest": "sha256:5b6f582900000000000000000000000000000000000000000000000000000000",
+        "text": "\"HA\" Maximum temperature alarm. Cause: room temperature too high. Outputs: outputs unchanged. \"P1\" Room probe failure: compressor output according to parameters Con and COF.",
+        "untrustedInstructionFlags": []
+      },
+      {
+        "citationId": "cit_demo-0003",
+        "documentRef": "doc_demo-xr60cx",
+        "role": "MANUAL",
+        "title": "Dixell XR60CX Installing and Operating Instructions",
+        "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+        "trustLevel": "OEM_PUBLICATION",
+        "locator": { "kind": "PAGE", "page": 2, "pageEnd": null },
+        "sourceDigest": "sha256:5b6f582900000000000000000000000000000000000000000000000000000000",
+        "text": "The fan control mode is selected by means of the FnC parameter: FnC = C_n: fans will switch ON and OFF with the compressor and not run during defrost.",
+        "untrustedInstructionFlags": []
+      },
+      {
+        "citationId": "cit_demo-0004",
+        "documentRef": "doc_demo-xr60cx",
+        "role": "MANUAL",
+        "title": "Dixell XR60CX Installing and Operating Instructions",
+        "documentRevision": "1592020060 XR60CX GB r1.1 27.04.2015",
+        "trustLevel": "OEM_PUBLICATION",
+        "locator": { "kind": "PAGE", "page": 5, "pageEnd": null },
+        "sourceDigest": "sha256:5b6f582900000000000000000000000000000000000000000000000000000000",
+        "text": "Power supply: according to the model 12Vac/dc, \u00b110%; 24Vac/dc, \u00b110%; 230Vac \u00b110%, 50/60Hz; 110Vac \u00b110%, 50/60Hz. Before connecting cables make sure the power supply complies with the instrument's requirements.",
+        "untrustedInstructionFlags": []
+      }
+    ],
+    "rules": ["Proposals carry no authority."]
+  }
+}
