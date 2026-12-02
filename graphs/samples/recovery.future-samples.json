@@ -1,0 +1,12 @@
+{
+  "incident": { "incidentId": "inc_demo-recovery-0005", "assetModel": "Dixell XR60CX" },
+  "threshold": { "milliC": 8000, "direction": "above" },
+  "window": { "requiredStableMinutes": 30, "observationStartsAt": "2026-12-02T09:00:00.000Z" },
+  "samples": [
+    { "at": "2026-12-02T10:05:00.000Z", "milliC": 4100, "quality": "GOOD", "source": "SIMULATED_INPUT" },
+    { "at": "2026-12-02T10:40:00.000Z", "milliC": 4000, "quality": "GOOD", "source": "SIMULATED_INPUT" }
+  ],
+  "providerSaysDone": true,
+  "signOff": { "present": true, "role": "maintenance_approver" },
+  "now": "2026-12-02T09:45:00.000Z"
+}

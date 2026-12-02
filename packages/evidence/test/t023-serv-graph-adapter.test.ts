@@ -75,7 +75,8 @@ describe('T-023 SERV graph adapter capability and egress boundary', () => {
     expect(init.redirect).toBe('error');
     const body = JSON.parse(init.body as string);
     // The graph is the system prompt: no system message, no stream, no caller-supplied schema.
-    expect(Object.keys(body).sort()).toEqual(['instructions', 'model', 'tools']);
+    expect(Object.keys(body).sort()).toEqual(['instructions', 'max_output_tokens', 'model', 'tools']);
+    expect(body.max_output_tokens).toBe(1000);
     expect(body.model).toBe(GRAPH);
     expect(body.instructions).toBe(request().packetText);
     // Only the read tools are offered: a graph that could "submit" would let one agent step bypass its code steps.
@@ -159,5 +160,16 @@ describe('T-023 SERV graph adapter capability and egress boundary', () => {
     expect(await run({ ...final('x'), status: 'failed' })).toMatchObject({ details: { reasonCode: 'SERV_GRAPH_RUN_FAILED' } });
     expect(await run({ ...final(''), output: [], output_text: '' })).toMatchObject({ details: { reasonCode: 'MODEL_OUTPUT_EMPTY' } });
     expect(await run({ nope: true })).toMatchObject({ details: { reasonCode: 'SERV_RESPONSE_INVALID' } });
+    // A recognized item type that is malformed is rejected, not read with missing fields.
+    expect(await run({ ...final('x'), output: [{ type: 'function_call', call_id: 'call_1' }] })).toMatchObject({
+      details: { reasonCode: 'SERV_RESPONSE_INVALID' },
+    });
+    expect(await run({ ...final('x'), output: [{ type: 'message' }] })).toMatchObject({
+      details: { reasonCode: 'SERV_RESPONSE_INVALID' },
+    });
+    // An unknown item type next to a valid message is tolerated.
+    expect(
+      await run({ ...final('ok'), output: [{ type: 'reasoning', id: 'r1' }, ...final('ok').output] }),
+    ).toMatchObject({ kind: 'FINAL', content: 'ok' });
   });
 });

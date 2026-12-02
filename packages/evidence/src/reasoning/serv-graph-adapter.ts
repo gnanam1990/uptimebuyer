@@ -40,7 +40,11 @@ const ResponseSchema = z.object({
           type: z.literal('message'),
           content: z.array(z.object({ type: z.string().max(40), text: z.string().optional() }).loose()).max(16),
         }),
-        z.object({ type: z.string().max(40) }).loose(),
+        // Unknown item types pass through; a malformed function_call or message is rejected, never half-read.
+        z
+          .object({ type: z.string().max(40) })
+          .loose()
+          .refine((o) => o.type !== 'function_call' && o.type !== 'message'),
       ]),
     )
     .max(64),
@@ -99,7 +103,11 @@ export class ServGraphReasoningAdapter implements ReasonerPort {
       description: t.description,
       parameters: t.parameters,
     }));
-    if (req.transcript.length === 0) return { model: this.#graphId, instructions: req.packetText, tools };
+    // The product's output bound travels with every request (NFR-04). SERV accepts it; whether a graph run enforces
+    // it per step is not documented, so the run budget in run.ts stays the control that is relied on.
+    const bound = { max_output_tokens: req.maxOutputTokens };
+    if (req.transcript.length === 0)
+      return { model: this.#graphId, instructions: req.packetText, tools, ...bound };
     const previous = this.#paused.get(req.inputDigest);
     if (!previous)
       throw failure('SERV_GRAPH_RUN_STATE_LOST', 'The paused graph run to resume is not known to this adapter.');
@@ -108,7 +116,7 @@ export class ServGraphReasoningAdapter implements ReasonerPort {
     const input = req.transcript
       .slice(lastAssistant + 1)
       .flatMap((t) => (t.role === 'tool' ? [{ type: 'function_call_output', call_id: t.toolCallId, output: t.content }] : []));
-    return { model: this.#graphId, previous_response_id: previous, input, tools };
+    return { model: this.#graphId, previous_response_id: previous, input, tools, ...bound };
   }
 
   async complete(req: ReasonerRequest): Promise<ReasonerTurn> {

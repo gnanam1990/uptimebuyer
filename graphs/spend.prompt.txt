@@ -17,7 +17,7 @@ Work in this order.
 2. Decide the outcome. Answer these as booleans: are all budget facts passing (withinPerActionCap, withinSessionCap, currencyMatches, merchantAllowed, not quoteExpired); does the part number match the manual with at least one citation; is the work safety critical or does it require a technician. Route to exactly one of:
 - "reject" when any budget fact fails;
 - "hold" when the budget passes but the part number does not match the manual, there is no citation, or the work is safety critical or needs a technician;
-- "allow" when the budget passes, the part matches with a citation, and the work is not safety critical.
+- "allow" when the budget passes, the part matches with a citation, the work is not safety critical and no technician is required.
 
 3a. On allow: write an operator brief of at most 600 characters stating what would be bought, from whom, the amount, the headroom left under the caps and the evidence it rests on.
 3b. On hold: write at most 600 characters naming exactly what is missing or who must review, and the next safe action.
