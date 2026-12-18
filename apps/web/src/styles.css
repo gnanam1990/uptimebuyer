@@ -2277,3 +2277,106 @@ tbody tr:last-child td {
     background: CanvasText;
   }
 }
+
+/* ---------- Ask the cold room (OpenUI answers) ----------
+   Read-only cards chosen by a validated OpenUI program; every figure comes from code. The advisory label uses its
+   own dashed frame so it never reads as a decision. */
+.ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.ask-row input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: 44px;
+}
+.ask-suggestions {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  margin: var(--space-2) 0 var(--space-4);
+}
+.ask-answer {
+  display: grid;
+  gap: var(--space-3);
+}
+.ask-block h4 {
+  margin: 0 0 var(--space-2);
+}
+.ask-list {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-5);
+}
+.ask-list li + li {
+  margin-top: var(--space-1);
+}
+.ask-cost {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.ask-cost table {
+  border-collapse: collapse;
+  min-width: 16rem;
+}
+.ask-cost caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: var(--space-1);
+}
+.ask-cost th,
+.ask-cost td {
+  text-align: left;
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  border-bottom: 1px solid var(--rime);
+}
+.label-advisory {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px dashed var(--info-line);
+  border-radius: var(--radius-tag);
+  background: var(--info-fill);
+  color: var(--info-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  vertical-align: middle;
+}
+.ask-verdict {
+  font-weight: 600;
+}
+.ask-chart {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  height: auto;
+  background: var(--sheet-sunken);
+  border-radius: var(--radius-control);
+}
+.ask-chart-line {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ask-chart-threshold {
+  stroke: var(--danger);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.ask-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.ask-source pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--sheet-sunken);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+}

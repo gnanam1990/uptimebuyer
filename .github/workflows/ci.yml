@@ -24,6 +24,9 @@ jobs:
           --health-cmd "pg_isready -U uptimebuyer" --health-interval 2s --health-timeout 5s --health-retries 30
     env:
       DATABASE_URL: postgres://uptimebuyer:uptimebuyer@localhost:5432/uptimebuyer_ci
+      # No install or usage telemetry from the OpenUI packages in CI.
+      DO_NOT_TRACK: '1'
+      OPENUI_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
         with:

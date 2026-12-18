@@ -36,6 +36,39 @@ The demo video and the submission drafts are in [docs/release](docs/release) (WR
 The full status of every requirement, invariant and test is in [docs/coverage/COVERAGE.md](docs/coverage/COVERAGE.md);
 `status` there is the canonical result (external proof required for T-057..T-060), `localStatus` the local layer.
 
+## Ask the cold room (OpenUI)
+
+The incident workspace has an **Ask** tab. An operator types a plain question ("What failed?", "Is the stock safe?",
+"What will it cost?", "Can we close?") and gets a small screen of read-only cards instead of a paragraph of text.
+
+How it works:
+
+- `POST /v1/incidents/:incidentId/ask` (same auth, scope and `sensitiveCommands` rate bucket as the other routes)
+  reads the incident, telemetry, evidence, plans and recovery gate through the existing read models and builds a
+  facts object in code. Every temperature, count, time and amount on the screen comes from there.
+- The answer is an [OpenUI](packages/ask/src/spec.ts) Lang program that only picks and orders components:
+  IncidentHeader, StockSafety (labelled ADVISORY), FaultEvidence, RecoveryPlanCard (ADVISORY RANKING, no approve
+  button), CostBreakdown, CloseoutGate and TelemetryChart. Programs carry references, never figures.
+- Every program is parsed and validated before it leaves the API: at most 12,000 characters, 40 nodes and depth 6;
+  references must exist in the facts; model text may not contain digits, links or markup; the only action allowed is
+  `OpenSection`, which opens an existing section (never Spend & orders). An invalid program is replaced by the
+  code-built screen and labelled as such.
+- The web app renders the program with `<Renderer>` from `@openuidev/react-lang`
+  ([AskTab.tsx](apps/web/src/views/incident/AskTab.tsx)). No generated component approves, pays, orders, holds or
+  changes a setting.
+
+Run it: replay mode is the default and needs no key or network. Start the console as in the quick start, open an
+incident and choose **Ask**. The answer is labelled REPLAY.
+
+Live mode (optional; the model only chooses the layout) reads its key from a file, like every other secret here:
+`UB_ASK_MODE=live`, `UB_ASK_MODEL_NAME`, `UB_ASK_MODEL_KEY_FILE` (an absolute path to a 0600 file),
+optionally `UB_ASK_MODEL_BASE_URL` (public https; defaults to the Thesys endpoint) and `UB_ASK_TIMEOUT_MS`.
+
+Limits: the intent is picked by keywords in replay; answers are returned whole, not streamed; the stock card is an
+advisory reading of loaded samples, not a product-safety decision; live mode against a real model is **NOT_RUN** (only
+contract fakes are tested). Tests: ASK-01..ASK-06 (`packages/ask`, `apps/api/test/ask-config.test.ts`,
+`packages/api-client/test/ask-client.test.ts`), ASK-07 (browser, `apps/web/e2e/ask-cold-room.spec.ts`) and ASK-08.
+
 ## Architecture
 
 ```text

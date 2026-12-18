@@ -28,6 +28,8 @@ import { registerEvidenceRoutes } from './routes/evidence.js';
 import { registerFleetRoutes } from './routes/fleet.js';
 import { registerIncidentRoutes } from './routes/incidents.js';
 import { registerAdminRoutes } from './routes/admin.js';
+import { registerAskRoutes } from './routes/ask.js';
+import type { AskConfig } from '@uptimebuyer/ask';
 import { registerWebhookRoutes } from './routes/webhooks.js';
 import { contentSecurityPolicy, securityHeaders, TokenBuckets, type BucketConfig } from './security.js';
 import { registerStatic } from './static.js';
@@ -101,6 +103,8 @@ export interface ApiServerOptions {
   /** Clock for the token buckets (tests). */
   now?: () => number;
   observability?: ApiObservability;
+  /** "Ask the cold room" answer mode; absent = replay (code-built screens, no model call). */
+  ask?: AskConfig;
 }
 
 export interface RouteDeps extends ApiServerOptions {
@@ -363,6 +367,7 @@ export async function buildApiServer(opts: ApiServerOptions): Promise<FastifyIns
   registerEvidenceRoutes(app, deps);
   registerCommerceRoutes(app, deps);
   registerAdminRoutes(app, deps);
+  registerAskRoutes(app, deps);
   registerWebhookRoutes(app, deps);
   if (opts.webRoot) await registerStatic(app, opts.webRoot);
 

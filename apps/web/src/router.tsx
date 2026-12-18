@@ -11,7 +11,7 @@ export type Route =
   | { name: 'policies' }
   | { name: 'notifications' }
   | { name: 'notfound' };
-export const INCIDENT_TABS = ['overview', 'evidence', 'plan', 'spend', 'verification', 'timeline'] as const;
+export const INCIDENT_TABS = ['overview', 'evidence', 'plan', 'spend', 'verification', 'timeline', 'ask'] as const;
 export type IncidentTab = (typeof INCIDENT_TABS)[number];
 
 const ID = /^[a-z]{2,5}_[A-Za-z0-9][A-Za-z0-9-]{3,63}$/;

@@ -145,50 +145,66 @@ export function registerFleetRoutes(app: FastifyInstance, deps: RouteDeps): void
     const ctx = ctxOf(req);
     const q = query(req, TelemetryQuerySchema);
     const assetId = pathId(req.params.assetId, PATH_IDS.assetId);
-    await getAsset(deps.pool, ctx, assetId as never);
-    const minutes = q.windowMinutes ? Number(q.windowMinutes) : 30;
-    const asOf = new Date();
-    const windowStart = new Date(asOf.getTime() - minutes * 60_000).toISOString();
-    const devices = await devicesWithHealth(deps, ctx, assetId);
-    const out = [];
-    for (const d of devices) {
-      const series = [];
-      for (const ch of d.kinds) {
-        const samples = await listTelemetrySamples(deps.pool, ctx, {
-          channelId: ch.channelId,
-          fromEventAt: windowStart,
-          limit: 2_000,
-        });
-        series.push({
-          channelId: ch.channelId,
-          kind: ch.kind,
-          unit: ch.unit,
-          samples: samples.map((s) => ({
-            sampleId: s.sampleId,
-            eventAt: s.eventAt,
-            receivedAt: s.receivedAt,
-            valueInt: s.valueInt,
-            unit: s.unit,
-            qualityFlags: s.qualityFlags,
-            ingestionClass: s.ingestionClass,
-            inputOrigin: s.inputOrigin,
-          })),
-        });
-      }
-      out.push({ ...deviceWire(d), series });
-    }
-    // The threshold band comes from the rule pinned by the asset's newest active incident, when there is one.
-    const active = await listIncidents(deps.pool, ctx, { assetId, activeOnly: true, limit: 1 });
-    let threshold = null;
-    if (active[0]) {
-      const pins = await getIncidentPins(deps.pool, ctx, active[0].incidentId);
-      threshold = {
-        comparator: pins.rule.comparator,
-        thresholdInt: pins.rule.thresholdInt,
-        unit: pins.rule.channelKind === 'TEMPERATURE' ? 'MILLI_CELSIUS' : pins.rule.channelKind,
-        ruleRevisionId: pins.rule.ruleRevisionId,
-      };
-    }
-    return { assetId, windowStart, asOf: asOf.toISOString(), devices: out, threshold };
+    return readAssetTelemetry(deps, ctx, assetId, q.windowMinutes ? Number(q.windowMinutes) : 30);
   });
+}
+
+/**
+ * The asset telemetry read model: devices with health, their series over the window, and the threshold pinned by the
+ * asset's newest active incident. Shared by the telemetry route and "Ask the cold room", so both show the same data.
+ * `pinIncidentId` pins the threshold to one named incident instead (an answer about one incident never borrows
+ * another incident's rule).
+ */
+export async function readAssetTelemetry(
+  deps: RouteDeps,
+  ctx: TenantContext,
+  assetId: string,
+  minutes: number,
+  pinIncidentId?: string,
+) {
+  await getAsset(deps.pool, ctx, assetId as never);
+  const asOf = new Date();
+  const windowStart = new Date(asOf.getTime() - minutes * 60_000).toISOString();
+  const devices = await devicesWithHealth(deps, ctx, assetId);
+  const out = [];
+  for (const d of devices) {
+    const series = [];
+    for (const ch of d.kinds) {
+      const samples = await listTelemetrySamples(deps.pool, ctx, {
+        channelId: ch.channelId,
+        fromEventAt: windowStart,
+        limit: 2_000,
+      });
+      series.push({
+        channelId: ch.channelId,
+        kind: ch.kind,
+        unit: ch.unit,
+        samples: samples.map((s) => ({
+          sampleId: s.sampleId,
+          eventAt: s.eventAt,
+          receivedAt: s.receivedAt,
+          valueInt: s.valueInt,
+          unit: s.unit,
+          qualityFlags: s.qualityFlags,
+          ingestionClass: s.ingestionClass,
+          inputOrigin: s.inputOrigin,
+        })),
+      });
+    }
+    out.push({ ...deviceWire(d), series });
+  }
+  // The threshold band comes from the rule pinned by the asset's newest active incident, when there is one.
+  const pinnedBy =
+    pinIncidentId ?? (await listIncidents(deps.pool, ctx, { assetId, activeOnly: true, limit: 1 }))[0]?.incidentId;
+  let threshold = null;
+  if (pinnedBy) {
+    const pins = await getIncidentPins(deps.pool, ctx, pinnedBy as never);
+    threshold = {
+      comparator: pins.rule.comparator,
+      thresholdInt: pins.rule.thresholdInt,
+      unit: pins.rule.channelKind === 'TEMPERATURE' ? 'MILLI_CELSIUS' : pins.rule.channelKind,
+      ruleRevisionId: pins.rule.ruleRevisionId,
+    };
+  }
+  return { assetId, windowStart, asOf: asOf.toISOString(), devices: out, threshold };
 }

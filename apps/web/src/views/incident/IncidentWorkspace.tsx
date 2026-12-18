@@ -7,6 +7,7 @@ import { AxisBadge, Icon } from '../../components/AxisBadge';
 import { formatMilliCelsius, formatUtc } from '../../format';
 import { INCIDENT_TABS, Link, type IncidentTab } from '../../router';
 import { Code, Loadable } from '../common';
+import { AskTab } from './AskTab';
 import { EvidenceTab } from './EvidenceTab';
 import { readoutModel, type ReadoutModel } from './readout';
 import { readingState, scaleModel } from './thermalScale.js';
@@ -25,6 +26,7 @@ const TAB_LABEL: Record<IncidentTab, string> = {
   spend: 'Spend & orders',
   verification: 'Verification',
   timeline: 'Timeline',
+  ask: 'Ask',
 };
 
 /** Blocker and next safe action derived only from server state (UI-SPEC §7.2, §8). */
@@ -190,6 +192,8 @@ export function IncidentWorkspace({ id, tab, context }: { id: string; tab: Incid
                 <SpendTab incidentId={id} siteId={i.siteId} />
               ) : tab === 'verification' ? (
                 <VerificationTab incidentId={id} />
+              ) : tab === 'ask' ? (
+                <AskTab key={id} incidentId={id} />
               ) : (
                 <TimelineTab timeline={timeline} nameOf={nameOf} />
               )}
