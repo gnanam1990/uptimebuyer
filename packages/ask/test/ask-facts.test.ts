@@ -120,6 +120,14 @@ describe('ASK-02 facts from the existing read models', () => {
     expect(s.reasonCodes).toContain('FLAGGED_SAMPLES_EXCLUDED');
   });
 
+  it('counts every temperature channel of a device, not just the first', () => {
+    const r = reads();
+    const series = r.telemetry!.devices[0]!.series;
+    for (const s of series[1]!.samples) s.valueInt = 4000;
+    series.push({ kind: 'TEMPERATURE', samples: [{ eventAt: at(12), valueInt: 9500 }] });
+    expect(buildAskFacts(r).stock).toMatchObject({ verdict: 'EXCURSION_SEEN', samplesBeyond: 1, samplesTotal: 6 });
+  });
+
   it('never compares temperatures with a threshold pinned on another channel', () => {
     const r = reads();
     r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 1000, unit: 'CURRENT' };

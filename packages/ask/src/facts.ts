@@ -146,7 +146,7 @@ function stockFacts(r: AskReads, simulatedIncident: boolean): AskFacts['stock'] 
   };
   const t = r.telemetry;
   if (!t) return { ...base, verdict: 'UNKNOWN', reasonCodes: ['NO_TELEMETRY'] };
-  // Every device's temperature series counts (an excursion seen by any device is an excursion); samples carrying a
+  // Every temperature series of every device counts (an excursion seen by any device is an excursion); samples carrying a
   // quality flag (for example a sensor fault) are left out of the verdict and reported as excluded.
   const all = temperatureSamples(t);
   const samples = all.filter((s) => !flagged(s));
@@ -195,7 +195,7 @@ function stockFacts(r: AskReads, simulatedIncident: boolean): AskFacts['stock'] 
 
 function temperatureSamples(t: NonNullable<AskReads['telemetry']>) {
   return t.devices
-    .flatMap((d) => d.series.find((s) => s.kind === 'TEMPERATURE')?.samples ?? [])
+    .flatMap((d) => d.series.filter((s) => s.kind === 'TEMPERATURE').flatMap((s) => s.samples))
     .slice()
     .sort((a, b) => Date.parse(a.eventAt) - Date.parse(b.eventAt));
 }
