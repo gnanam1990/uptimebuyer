@@ -29,14 +29,76 @@ import { SECTION_LABEL, sectionPath } from './routing';
 export const AskFactsContext = createContext<AskFactsWire | null>(null);
 const useFacts = () => useContext(AskFactsContext);
 
+/** Host context for the answer hero: the question as asked and the answer mode (set by AskTab, never by the model). */
+export interface AskMeta {
+  question: string;
+  mode: 'live' | 'replay';
+  modeText: string;
+}
+export const AskMetaContext = createContext<AskMeta | null>(null);
+
 const NOTE_CLASS: Record<NoteTone, string> = { info: 'notice-info', warn: 'notice-warning', ok: 'notice-info' };
+
+/** Detail blocks take the wide main column; summary blocks sit in the narrow side column beside them. */
+const SIDE_COMPONENTS = new Set(['IncidentHeader', 'CloseoutGate']);
 
 function Block({ name, label, children }: { name: string; label: string; children: ReactNode }) {
   return (
-    <section className="card ask-block" data-ask-component={name} aria-label={label}>
+    <section className="ask-block" data-ask-component={name} aria-label={label}>
       <h4>{label}</h4>
       {children}
     </section>
+  );
+}
+
+const typeOf = (node: unknown): string | null =>
+  node && typeof node === 'object' && 'typeName' in node && typeof node.typeName === 'string' ? node.typeName : null;
+
+/** The answer's first block: the question, the heading, the mode badge and the incident's own state, all from code. */
+function AnswerHero({ title }: { title: string }) {
+  const meta = useContext(AskMetaContext);
+  const facts = useFacts();
+  const latest = facts?.telemetry?.latest ?? null;
+  return (
+    <header className="ask-hero">
+      <div className="ask-hero-main">
+        {meta ? (
+          <p className="ask-asked">
+            You asked: <q>{meta.question}</q>
+          </p>
+        ) : null}
+        <h3 className="ask-title">{title}</h3>
+        {facts ? (
+          <p className="ask-hero-tags">
+            <AxisBadge axis="incident-state" value={facts.incident.state} />
+            <AxisBadge axis="urgency" value={facts.incident.urgency} />
+          </p>
+        ) : null}
+      </div>
+      {latest && facts?.telemetry ? (
+        <div className="ask-readout">
+          <p className="ask-readout-label">
+            {facts.telemetry.simulated ? 'Latest simulated reading' : 'Latest reading'}
+          </p>
+          <p className="ask-readout-value">{formatMilliCelsius(latest.valueInt)}</p>
+          <p className="ask-readout-tag">
+            <AxisBadge axis="freshness" value={facts.telemetry.freshness} />
+          </p>
+          <p className="ask-readout-meta">
+            {facts.telemetry.threshold
+              ? `Pinned threshold ${formatMilliCelsius(facts.telemetry.threshold.thresholdInt)}`
+              : 'No pinned threshold'}
+          </p>
+        </div>
+      ) : null}
+      {meta ? (
+        <p className="ask-mode" role="status" aria-label="Answer mode" data-mode={meta.mode}>
+          <strong className="ask-mode-badge">{meta.mode === 'live' ? 'LIVE' : 'REPLAY'}</strong>
+          <span>{meta.modeText}</span>
+          {facts?.incident.simulated ? <span className="label-sim">SIMULATED</span> : null}
+        </p>
+      ) : null}
+    </header>
   );
 }
 
@@ -75,10 +137,26 @@ const Answer = defineComponent({
   description: DESCRIPTIONS.Answer,
   props: answerProps,
   component: function AnswerView({ props, renderNode }) {
+    // Layout only: notes sit right under the hero, detail blocks in the main column, summaries beside them. The
+    // program's own order is kept inside each group.
+    const blocks: unknown[] = Array.isArray(props.blocks) ? props.blocks : [];
+    const notes = blocks.filter((b) => typeOf(b) === 'Note');
+    const main = blocks.filter((b) => typeOf(b) !== 'Note' && !SIDE_COMPONENTS.has(typeOf(b) ?? ''));
+    const side = blocks.filter((b) => SIDE_COMPONENTS.has(typeOf(b) ?? ''));
     return (
       <div className="ask-answer">
-        <h3>{props.title}</h3>
-        {renderNode(props.blocks)}
+        <AnswerHero title={props.title} />
+        {notes.length > 0 ? <div className="ask-notes">{renderNode(notes)}</div> : null}
+        {main.length > 0 && side.length > 0 ? (
+          <div className="ask-columns">
+            <div className="ask-col">{renderNode(main)}</div>
+            <div className="ask-col ask-col-side">{renderNode(side)}</div>
+          </div>
+        ) : main.length + side.length > 0 ? (
+          <div className="ask-even" data-count={main.length + side.length}>
+            {renderNode([...main, ...side])}
+          </div>
+        ) : null}
       </div>
     );
   },

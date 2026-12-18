@@ -11,23 +11,45 @@ import { ASK_QUESTION_MAX, type AskResponse } from '@uptimebuyer/api-client';
 import { api, errorText } from '../../api';
 import { useRouter } from '../../router';
 import { Code } from '../common';
-import { AskFactsContext, askLibrary } from './ask/library';
+import { AskFactsContext, AskMetaContext, askLibrary } from './ask/library';
+import { renderFailedFrom } from './ask/renderErrors';
 import { sectionOf, sectionPath } from './ask/routing';
 
 export const DEMO_QUESTIONS = ['What failed?', 'Is the stock safe?', 'What will it cost?', 'Can we close?'] as const;
 
+/** The character counter appears once a question is this close to the limit. */
+const COUNTER_FROM = ASK_QUESTION_MAX - 100;
+
+const REPLAY_TEXT = 'Replay mode: a code-built screen, no model was called.';
 const REASON_TEXT: Record<string, string> = {
-  REPLAY_MODE: 'Replay mode: a code-built screen, no model was called.',
+  REPLAY_MODE: REPLAY_TEXT,
   MODEL_PROGRAM_INVALID: 'The model answer failed validation, so the code-built screen is shown instead.',
   PROVIDER_UNAVAILABLE: 'The model provider was unavailable, so the code-built screen is shown instead.',
 };
 
+interface Answered {
+  question: string;
+  res: AskResponse;
+}
+
+/** A placeholder shaped like the answer (hero, then a main and a side column) so nothing jumps when it lands. */
+function AnswerSkeleton() {
+  return (
+    <div className="ask-skeleton" aria-hidden="true">
+      <div className="sk sk-hero" />
+      <div className="ask-columns">
+        <div className="sk sk-block" />
+        <div className="sk sk-block sk-side" />
+      </div>
+    </div>
+  );
+}
+
 export function AskTab({ incidentId }: { incidentId: string }) {
   const { navigate } = useRouter();
   const [question, setQuestion] = useState('');
-  const [asked, setAsked] = useState<string | null>(null);
-  const [answer, setAnswer] = useState<AskResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [answered, setAnswered] = useState<Answered | null>(null);
+  const [failed, setFailed] = useState<{ question: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [renderFailed, setRenderFailed] = useState(false);
   const seq = useRef(0);
@@ -35,22 +57,21 @@ export function AskTab({ incidentId }: { incidentId: string }) {
   async function ask(q: string) {
     const text = q.trim();
     if (!text) {
-      setError('Type a question first.');
+      setFailed({ question: '', text: 'Type a question first.' });
       return;
     }
     const mine = ++seq.current;
     setBusy(true);
-    setError(null);
-    setRenderFailed(false);
-    setAsked(text);
+    setFailed(null);
     try {
       const res = await api.ask(incidentId, text);
-      if (mine === seq.current) setAnswer(res);
-    } catch (e) {
       if (mine === seq.current) {
-        setAnswer(null);
-        setError(errorText(e).text);
+        setRenderFailed(false);
+        setAnswered({ question: text, res });
       }
+    } catch (e) {
+      // The last good answer stays visible under the error; its hero names the question it answers.
+      if (mine === seq.current) setFailed({ question: text, text: errorText(e).text });
     } finally {
       if (mine === seq.current) setBusy(false);
     }
@@ -66,13 +87,22 @@ export function AskTab({ incidentId }: { incidentId: string }) {
     if (section) navigate(sectionPath(incidentId, section));
   }
 
+  const answer = answered?.res ?? null;
+  const modeText = answer
+    ? answer.mode === 'live'
+      ? 'The model chose the layout; every figure comes from code.'
+      : (REASON_TEXT[answer.reason ?? 'REPLAY_MODE'] ?? REPLAY_TEXT)
+    : '';
+
   return (
     <section className="panel ask" role="region" aria-label="Ask the cold room">
-      <h2>Ask the cold room</h2>
-      <p className="muted">
-        Ask about this incident in plain words. Code computes every temperature, time and amount; the answer only
-        chooses which read-only cards to show. It never approves, pays, orders or changes anything.
-      </p>
+      <div className="ask-head">
+        <h2>Ask the cold room</h2>
+        <p className="muted">
+          Ask about this incident in plain words. Code computes every temperature, time and amount; the answer only
+          chooses which read-only cards to show. It never approves, pays, orders or changes anything.
+        </p>
+      </div>
       <form className="ask-form" onSubmit={onSubmit}>
         <label htmlFor="ask-question">Question about this incident</label>
         <div className="ask-row">
@@ -85,57 +115,82 @@ export function AskTab({ incidentId }: { incidentId: string }) {
             autoComplete="off"
             aria-describedby="ask-question-hint"
           />
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+          <button type="submit" className="btn btn-primary ask-submit" disabled={busy}>
             Ask
           </button>
         </div>
-        <p id="ask-question-hint" className="muted">
-          At most {ASK_QUESTION_MAX} characters. Try one of these:
+        <p id="ask-question-hint" className="muted small ask-hint">
+          <span>At most {ASK_QUESTION_MAX} characters. Try one of these:</span>
+          {question.length >= COUNTER_FROM ? (
+            <span className="ask-counter">
+              {question.length} of {ASK_QUESTION_MAX}
+            </span>
+          ) : null}
         </p>
-        <ul className="ask-suggestions">
-          {DEMO_QUESTIONS.map((q) => (
-            <li key={q}>
-              <button
-                type="button"
-                className="btn"
-                disabled={busy}
-                onClick={() => {
-                  setQuestion(q);
-                  void ask(q);
-                }}
-              >
-                {q}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="ask-chips" data-scroll-region>
+          <ul className="ask-suggestions">
+            {DEMO_QUESTIONS.map((q) => (
+              <li key={q}>
+                <button
+                  type="button"
+                  className="btn ask-chip"
+                  disabled={busy}
+                  aria-pressed={answered?.question === q}
+                  onClick={() => {
+                    setQuestion(q);
+                    void ask(q);
+                  }}
+                >
+                  {q}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </form>
       <section className="ask-result" role="region" aria-label="Answer" aria-live="polite" aria-busy={busy}>
-        {busy ? <p className="muted">Reading the incident…</p> : null}
-        {error ? <p className="notice notice-error">{error}</p> : null}
-        {answer && !busy ? (
+        {busy ? (
           <>
-            <p className="muted">You asked: “{asked}”</p>
-            <p className="ask-mode" role="status" aria-label="Answer mode" data-mode={answer.mode}>
-              <strong>{answer.mode === 'live' ? 'LIVE' : 'REPLAY'}</strong>{' '}
-              {answer.mode === 'live'
-                ? 'The model chose the layout; every figure comes from code.'
-                : (REASON_TEXT[answer.reason ?? 'REPLAY_MODE'] ?? REASON_TEXT.REPLAY_MODE)}
-              {answer.facts.incident.simulated ? <span className="label-sim">SIMULATED</span> : null}
-            </p>
-            <AskFactsContext.Provider value={answer.facts}>
-              <Renderer
-                response={answer.program}
-                library={askLibrary}
-                onAction={onAction}
-                onError={() => setRenderFailed(true)}
-              />
-              {renderFailed ? (
-                <p className="notice notice-error">
-                  Part of this answer could not be shown; the sections above hold the facts.
-                </p>
-              ) : null}
-            </AskFactsContext.Provider>
+            <p className="sr-only">Reading the incident…</p>
+            <AnswerSkeleton />
+          </>
+        ) : null}
+        {failed && !busy ? (
+          <div className="notice notice-error ask-error" role="alert">
+            <span>
+              {failed.question ? <>Could not answer “{failed.question}”. </> : null}
+              {failed.text}
+            </span>
+            {failed.question ? (
+              <button type="button" className="btn" onClick={() => void ask(failed.question)}>
+                Retry
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {!answer && !busy && !failed ? (
+          <p className="ask-empty muted">
+            Pick a question above. The answer shows the facts behind it: evidence, stock safety, cost or the closeout
+            gate.
+          </p>
+        ) : null}
+        {answer && answered && !busy ? (
+          <div className="ask-answer-wrap">
+            <AskMetaContext.Provider value={{ question: answered.question, mode: answer.mode, modeText }}>
+              <AskFactsContext.Provider value={answer.facts}>
+                <Renderer
+                  response={answer.program}
+                  library={askLibrary}
+                  onAction={onAction}
+                  onError={(errors) => setRenderFailed(renderFailedFrom(errors))}
+                />
+              </AskFactsContext.Provider>
+            </AskMetaContext.Provider>
+            {renderFailed ? (
+              <p className="notice notice-error">
+                Part of this answer could not be shown; the incident sections hold the facts.
+              </p>
+            ) : null}
             <details className="ask-source">
               <summary>View OpenUI Lang</summary>
               <pre>{answer.program}</pre>
@@ -143,7 +198,7 @@ export function AskTab({ incidentId }: { incidentId: string }) {
                 Facts digest <Code>{answer.factsDigest}</Code>
               </p>
             </details>
-          </>
+          </div>
         ) : null}
       </section>
     </section>

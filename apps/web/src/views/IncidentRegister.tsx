@@ -4,7 +4,7 @@ import { AxisBadge } from '../components/AxisBadge';
 import { formatUtc } from '../format';
 import { Link } from '../router';
 import { useSession } from '../session';
-import { Code, Loadable } from './common';
+import { Code, Loadable, ShortId } from './common';
 
 export function IncidentRegister() {
   const { session } = useSession();
@@ -41,7 +41,7 @@ export function IncidentRegister() {
                     <tr key={i.incidentId}>
                       <td data-label="Incident">
                         <Link to={`/incidents/${i.incidentId}`} className="link-button">
-                          Open incident <span className="id-text">{i.incidentId}</span>
+                          <span className="nowrap">Open incident</span> <ShortId id={i.incidentId} />
                         </Link>
                       </td>
                       <td data-label="State">
