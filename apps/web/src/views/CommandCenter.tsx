@@ -8,7 +8,7 @@ import { formatDuration, formatUtc } from '../format';
 import { Link } from '../router';
 import { useSession } from '../session';
 import { cssVars } from '../motion/cssVars';
-import { Code, Loadable } from './common';
+import { Breakable, Code, Loadable, ShortId } from './common';
 
 type Stat = [key: string, label: string, shape: Shape, tone: Tone];
 // Icon shape and tone come from the freshness axis mapping, so a count never looks healthier than its state.
@@ -22,6 +22,13 @@ const SIGNAL_STATS: Stat[] = [
   ['assetsOffline', 'Assets offline', ...fresh('OFFLINE')],
   ['assetsInvalid', 'Assets invalid', ...fresh('INVALID')],
   ['assetsNoSignal', 'Assets with no signal', ...fresh('NO_SIGNAL')],
+];
+// The action queue: one count per notification trigger, with the reader's own label.
+const QUEUE: [kind: string, label: string][] = [
+  ['APPROVAL_REQUIRED', 'Spend approvals awaiting review'],
+  ['SPEND_EXCEPTION', 'Spend exceptions (unknown or failed outcomes)'],
+  ['EVIDENCE_GAP', 'Evidence gaps'],
+  ['PROVIDER_CHANGE', 'Provider changes'],
 ];
 const INCIDENT_STATS: Stat[] = [
   ['activeIncidents', 'Active incidents', 'circle', 'neutral'],
@@ -57,7 +64,7 @@ function SignalMix({ counts }: { counts: Record<string, number> }) {
 
 function StatList({ stats, counts }: { stats: Stat[]; counts: Record<string, number> }) {
   return (
-    <ul className="stats">
+    <ul className="stats" ref={cssVars({ '--cols': stats.length })}>
       {stats.map(([key, label, shape, tone]) => (
         <li key={key} className="stat">
           <span className={`stat-icon tone-${tone}`}>
@@ -111,6 +118,99 @@ export function CommandCenter() {
         </Loadable>
       </section>
 
+      <div className="cc-board">
+        <section aria-labelledby="board-h" className="panel">
+          <h2 id="board-h">Active incidents</h2>
+          <Loadable res={incidents} what="active incidents" empty={(d) => d.incidents.length === 0}>
+            {(d) => (
+              <div
+                className="table-wrap"
+                data-scroll-region
+                role="region"
+                aria-label="Active incidents table"
+                tabIndex={0}
+              >
+                <table className="responsive">
+                  <caption className="sr-only">Active incidents</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Incident</th>
+                      <th scope="col">Severity and state</th>
+                      <th scope="col">Signal</th>
+                      <th scope="col">Pinned SOP deadline</th>
+                      <th scope="col">Owner</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.incidents.map((i) => (
+                      <tr key={i.incidentId}>
+                        <td data-label="Incident">
+                          <Link to={`/incidents/${i.incidentId}`} className="link-button">
+                            <span className="nowrap">Open incident</span> <ShortId id={i.incidentId} />
+                          </Link>
+                        </td>
+                        <td data-label="Severity and state">
+                          <AxisBadge axis="urgency" value={i.urgency} />{' '}
+                          <AxisBadge axis="incident-state" value={i.state} />
+                        </td>
+                        <td data-label="Signal">
+                          {i.triggerInputOrigin === 'SIMULATED_INPUT' ? (
+                            <span className="label-sim">SIMULATED_INPUT</span>
+                          ) : (
+                            i.triggerInputOrigin
+                          )}{' '}
+                          <span className="muted small">({i.signalState})</span>
+                        </td>
+                        <td data-label="Pinned SOP deadline">
+                          {formatUtc(i.currentResponseDeadlineAt)}{' '}
+                          <AxisBadge axis="deadline" value={i.deadlineStatus} />
+                        </td>
+                        <td data-label="Owner">
+                          {i.currentAssignment ? (
+                            <>
+                              <code className="id">
+                                <ShortId id={i.currentAssignment.assigneeUserId} />
+                              </code>{' '}
+                              {i.currentAssignment.acceptedAt ? 'accepted' : 'not accepted'}
+                            </>
+                          ) : (
+                            'Unassigned'
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Loadable>
+        </section>
+
+        <section aria-labelledby="queue-h" className="panel">
+          <h2 id="queue-h">Action queue</h2>
+          <Loadable res={notes} what="action queue">
+            {(n) => {
+              const count = (k: string) => n.notifications.filter((x) => x.triggerKind === k).length;
+              return (
+                <>
+                  <ul className="queue">
+                    {QUEUE.map(([kind, label]) => (
+                      <li key={kind} className="queue-item" data-pending={String(count(kind) > 0)}>
+                        <span className="queue-label">{label}</span>
+                        <span className="queue-count">{count(kind)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to="/notifications" className="link-button queue-link">
+                    Review notifications
+                  </Link>
+                </>
+              );
+            }}
+          </Loadable>
+        </section>
+      </div>
+
       <section aria-labelledby="assets-h" className="panel">
         <h2 id="assets-h">Assets and signal freshness</h2>
         <Loadable res={fleet} what="assets" empty={(f) => f.sites.every((s) => s.assets.length === 0)}>
@@ -145,7 +245,9 @@ export function CommandCenter() {
                         <td data-label="Freshness">
                           <AxisBadge axis="freshness" value={a.freshness} />
                           {a.freshnessReason ? (
-                            <span className="muted small code-text"> {a.freshnessReason}</span>
+                            <span className="muted small code-text reason-line">
+                              <Breakable text={a.freshnessReason} />
+                            </span>
                           ) : null}
                         </td>
                         <td data-label="Newest reading">
@@ -168,7 +270,7 @@ export function CommandCenter() {
                             ? 'None'
                             : a.activeIncidentIds.map((id) => (
                                 <Link key={id} to={`/incidents/${id}`} className="link-button">
-                                  Open incident <span className="id-text">{id}</span>
+                                  <span className="nowrap">Open incident</span> <ShortId id={id} />
                                 </Link>
                               ))}
                         </td>
@@ -179,92 +281,6 @@ export function CommandCenter() {
               </table>
             </div>
           )}
-        </Loadable>
-      </section>
-
-      <section aria-labelledby="board-h" className="panel">
-        <h2 id="board-h">Active incidents</h2>
-        <Loadable res={incidents} what="active incidents" empty={(d) => d.incidents.length === 0}>
-          {(d) => (
-            <div
-              className="table-wrap"
-              data-scroll-region
-              role="region"
-              aria-label="Active incidents table"
-              tabIndex={0}
-            >
-              <table className="responsive">
-                <caption className="sr-only">Active incidents</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Incident</th>
-                    <th scope="col">Severity and state</th>
-                    <th scope="col">Signal</th>
-                    <th scope="col">Pinned SOP deadline</th>
-                    <th scope="col">Owner</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.incidents.map((i) => (
-                    <tr key={i.incidentId}>
-                      <td data-label="Incident">
-                        <Link to={`/incidents/${i.incidentId}`} className="link-button">
-                          Open incident <span className="id-text">{i.incidentId}</span>
-                        </Link>
-                      </td>
-                      <td data-label="Severity and state">
-                        <AxisBadge axis="urgency" value={i.urgency} />{' '}
-                        <AxisBadge axis="incident-state" value={i.state} />
-                      </td>
-                      <td data-label="Signal">
-                        {i.triggerInputOrigin === 'SIMULATED_INPUT' ? (
-                          <span className="label-sim">SIMULATED_INPUT</span>
-                        ) : (
-                          i.triggerInputOrigin
-                        )}{' '}
-                        <span className="muted small">({i.signalState})</span>
-                      </td>
-                      <td data-label="Pinned SOP deadline">
-                        {formatUtc(i.currentResponseDeadlineAt)} <AxisBadge axis="deadline" value={i.deadlineStatus} />
-                      </td>
-                      <td data-label="Owner">
-                        {i.currentAssignment ? (
-                          <>
-                            <Code>{i.currentAssignment.assigneeUserId}</Code>{' '}
-                            {i.currentAssignment.acceptedAt ? 'accepted' : 'not accepted'}
-                          </>
-                        ) : (
-                          'Unassigned'
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Loadable>
-      </section>
-
-      <section aria-labelledby="queue-h" className="panel">
-        <h2 id="queue-h">Action queue</h2>
-        <Loadable res={notes} what="action queue">
-          {(n) => {
-            const count = (k: string) => n.notifications.filter((x) => x.triggerKind === k).length;
-            return (
-              <ul className="queue">
-                <li>Spend approvals awaiting review: {count('APPROVAL_REQUIRED')}</li>
-                <li>Spend exceptions (unknown or failed outcomes): {count('SPEND_EXCEPTION')}</li>
-                <li>Evidence gaps: {count('EVIDENCE_GAP')}</li>
-                <li>Provider changes: {count('PROVIDER_CHANGE')}</li>
-                <li>
-                  <Link to="/notifications" className="link-button">
-                    Review notifications
-                  </Link>
-                </li>
-              </ul>
-            );
-          }}
         </Loadable>
       </section>
     </>

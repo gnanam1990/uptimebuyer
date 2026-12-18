@@ -35,14 +35,21 @@ test('ASK-07 four questions give four screens over API facts, labelled replay, w
   await openAsk(page, inc.incidentId);
 
   const failed = await ask(page, 'What failed?');
-  await expect(failed.locator('[data-ask-component]').first()).toHaveAttribute('data-ask-component', 'FaultEvidence');
+  // The code-built note sits right under the hero; the program's first block leads the detail column.
+  await expect(failed.locator('[data-ask-component]:not([data-ask-component="Note"])').first()).toHaveAttribute(
+    'data-ask-component',
+    'FaultEvidence',
+  );
   await expect(page.getByRole('status', { name: 'Answer mode' })).toContainText('REPLAY');
+  // A clean render raises no "could not be shown" notice (react-lang reports [] when nothing failed).
+  await expect(failed).not.toContainText('could not be shown');
 
   const stock = await ask(page, 'Is the stock safe?');
   const stockCard = stock.locator('[data-ask-component="StockSafety"]');
   await expect(stockCard).toBeVisible();
   await expect(stockCard).toContainText('ADVISORY');
   await expect(stockCard).toContainText('SIMULATED_INPUT');
+  await expect(stock).not.toContainText('could not be shown');
 
   const plans = await apiGet<{ plans: { revision: number; actions: { amount: { amountMinor: string } | null }[] }[] }>(
     'operator',

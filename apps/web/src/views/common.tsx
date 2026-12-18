@@ -1,6 +1,6 @@
 // Shared view pieces: loading/error/empty states that distinguish "nothing here" from "cannot be loaded" (UI-SPEC §11),
 // and copyable identifiers.
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { Resource } from '../api';
 
 export function Loadable<T>({
@@ -39,6 +39,36 @@ export function Loadable<T>({
 }
 
 export const Code = ({ children }: { children: ReactNode }) => <code className="id">{children}</code>;
+
+/** A reason code that may wrap after each underscore instead of between any two letters. */
+export function Breakable({ text }: { text: string }) {
+  const parts = text.split('_');
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 ? (
+            <>
+              _<wbr />
+            </>
+          ) : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** A long identifier shortened in the middle for display; the full value stays in the accessible name and tooltip. */
+export function ShortId({ id }: { id: string }) {
+  const short = id.length > 20 ? `${id.slice(0, 12)}…${id.slice(-4)}` : id;
+  return (
+    <span className="id-text id-short" title={id}>
+      <span aria-hidden="true">{short}</span>
+      <span className="sr-only">{id}</span>
+    </span>
+  );
+}
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

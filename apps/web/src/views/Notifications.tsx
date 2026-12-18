@@ -7,7 +7,7 @@ import { describeAxis } from '../status/axes';
 import { formatUtc } from '../format';
 import { collapseNotifications, notificationTitle, recoveryPathText, safeDeepLink } from '../notifications';
 import { Link } from '../router';
-import { Code, Loadable } from './common';
+import { Code, Loadable, ShortId } from './common';
 
 export function Notifications() {
   const res = useResource(() => api.notifications(), [], { pollMs: 30_000 });
@@ -61,7 +61,7 @@ export function Notifications() {
                       ) : null}
                       {link && incidentId ? (
                         <Link to={link} className="link-button">
-                          Open incident <span className="id-text">{incidentId}</span> context
+                          <span className="nowrap">Open incident</span> <ShortId id={incidentId} /> context
                         </Link>
                       ) : (
                         <p className="muted small">Link withheld: not an application route.</p>
