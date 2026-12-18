@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildAskFacts } from '../src/facts.js';
 import {
+  ANSWER_TITLES,
   INTENTS,
   MAX_PROGRAM_CHARS,
   classifyIntent,
@@ -21,6 +22,12 @@ const GOOD = [
   'root = Answer("Why the cold room alarmed", [main, note])',
   `main = FaultEvidence("evidence:${INCIDENT_ID}", @OpenSection("evidence"))`,
   'note = Note("Sources disagree on the refrigerant; resolve that before acting.", "warn")',
+].join('\n');
+/** A model program: a code-owned title, cards only, no Note. */
+const GOOD_MODEL = [
+  'root = Answer("What failed in the cold room", [main, gate])',
+  `main = FaultEvidence("evidence:${INCIDENT_ID}", @OpenSection("evidence"))`,
+  `gate = CloseoutGate("gate:${INCIDENT_ID}", @OpenSection("verification"))`,
 ].join('\n');
 
 describe('ASK-03 intent and replay screens', () => {
@@ -77,7 +84,8 @@ describe('ASK-03 intent and replay screens', () => {
 
 describe('ASK-03 validator', () => {
   it('accepts a well-formed program over these facts', () => {
-    expect(validateProgram(GOOD, facts())).toEqual({ ok: true, errors: [] });
+    expect(validateProgram(GOOD, facts(), { source: 'code' })).toEqual({ ok: true, errors: [] });
+    expect(validateProgram(GOOD_MODEL, facts())).toEqual({ ok: true, errors: [] });
   });
 
   const withBlock = (name: string, expr: string) =>
@@ -105,20 +113,24 @@ describe('ASK-03 validator', () => {
   ];
   for (const [label, program] of rejects)
     it(`rejects ${label}`, () => {
-      const r = validateProgram(program, facts());
+      // Checked as code-built text, so each case fails on its own rule (a model program is stricter still).
+      const r = validateProgram(program, facts(), { source: 'code' });
       expect(r.ok).toBe(false);
       expect(r.errors.length).toBeGreaterThan(0);
     });
 
-  it('refuses model text that states a verdict or a command outcome, while code-built text may say them', () => {
+  it('lets a model only arrange cards: no Note, a code-owned title, no verdict words', () => {
     const f = facts();
-    for (const claim of ['The stock is safe to sell', 'The order was approved', 'Discard the stock now', 'All fine'])
-      expect(validateProgram(GOOD.replace('Why the cold room alarmed', claim), f, { source: 'model' }).ok, claim).toBe(
-        false,
-      );
-    expect(validateProgram(GOOD, f, { source: 'model' }).ok).toBe(true);
-    for (const intent of INTENTS)
+    const withNote =
+      GOOD_MODEL.replace('[main, gate]', '[main, gate, note]') + '\nnote = Note("The room is back to normal")';
+    expect(validateProgram(withNote, f).errors).toContain('a model may not write notes');
+    for (const title of ['The room is back to normal', 'The stock is safe to sell', 'The order was approved'])
+      expect(validateProgram(GOOD_MODEL.replace('What failed in the cold room', title), f).ok, title).toBe(false);
+    expect(validateProgram(GOOD, f).ok).toBe(false);
+    for (const intent of INTENTS) {
       expect(validateProgram(replayProgram(intent, f), f, { source: 'code' }).ok, intent).toBe(true);
+      expect(ANSWER_TITLES, intent).toContain(/^root = Answer\("([^"]+)"/.exec(replayProgram(intent, f))?.[1]);
+    }
   });
 
   it('rejects a block whose facts are absent', () => {

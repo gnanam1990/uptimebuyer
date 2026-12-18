@@ -248,16 +248,17 @@ const RecoveryPlanCard = defineComponent({
           <span className="label-advisory">{p.label}</span> Revision {p.revision} · {humanize(p.outcome)}
           {p.incomplete ? ' · incomplete' : ''}
         </p>
-        <ol className="ask-list">
+        <ul className="ask-list">
           {p.actions.map((a) => (
             <li key={a.ref}>
+              <span className="ask-rank">{a.ordinal === null ? 'Unranked' : `Rank ${a.ordinal}`}</span> ·{' '}
               {humanize(a.actionKind)} <AxisBadge axis="plan-disposition" value={a.disposition} /> ·{' '}
               {formatMoney(a.amount)}
               {a.deadlineFit ? ` · deadline fit ${humanize(a.deadlineFit)}` : ''}
               {a.recoveryEtaAt ? ` · recovery by ${formatUtc(a.recoveryEtaAt)}` : ''}
             </li>
           ))}
-        </ol>
+        </ul>
         {p.holdReasons.length > 0 ? <p className="muted">Held: {p.holdReasons.map(humanize).join('; ')}.</p> : null}
         <p className="muted">This ranking approves nothing. Approval needs your own authority in Recovery plan.</p>
         <OpenSectionLink action={props.onOpen} section="plan" />

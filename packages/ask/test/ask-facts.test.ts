@@ -65,7 +65,7 @@ describe('ASK-02 facts from the existing read models', () => {
 
   it('reads BELOW thresholds in their own direction', () => {
     const r = reads();
-    r.telemetry!.threshold = { comparator: 'BELOW', thresholdInt: 5000 };
+    r.telemetry!.threshold = { comparator: 'BELOW', thresholdInt: 5000, unit: 'MILLI_CELSIUS' };
     const s = buildAskFacts(r).stock;
     expect(s.samplesBeyond).toBe(1);
     expect(s.worstInt).toBe(4200);
@@ -73,7 +73,7 @@ describe('ASK-02 facts from the existing read models', () => {
 
   it('never says no excursion from a signal that is not fresh, and is UNKNOWN without telemetry', () => {
     const r = reads();
-    r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 20000 };
+    r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 20000, unit: 'MILLI_CELSIUS' };
     expect(buildAskFacts(r).stock.verdict).toBe('NO_EXCURSION_SEEN');
     r.telemetry!.devices[0]!.freshness = 'STALE';
     expect(buildAskFacts(r).stock).toMatchObject({ verdict: 'UNKNOWN', reasonCodes: ['SIGNAL_NOT_FRESH'] });
@@ -84,7 +84,7 @@ describe('ASK-02 facts from the existing read models', () => {
 
   it('never says no excursion when the loaded window starts after the incident opened', () => {
     const r = reads();
-    r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 20000 };
+    r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 20000, unit: 'MILLI_CELSIUS' };
     // The window begins a minute after the incident opened: the readings that opened it are not loaded.
     r.telemetry!.windowStart = new Date(Date.parse(r.incident.openedAt) + 60_000).toISOString();
     expect(buildAskFacts(r).stock).toMatchObject({
@@ -103,7 +103,7 @@ describe('ASK-02 facts from the existing read models', () => {
       },
     ];
     r.telemetry!.devices.push(second);
-    r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 20000 };
+    r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 20000, unit: 'MILLI_CELSIUS' };
     expect(buildAskFacts(r).stock).toMatchObject({ verdict: 'EXCURSION_SEEN', samplesBeyond: 1, samplesTotal: 6 });
     second.series[0]!.samples[0]!.valueInt = 3000;
     second.freshness = 'STALE';
@@ -118,6 +118,38 @@ describe('ASK-02 facts from the existing read models', () => {
     expect(s.samplesBeyond).toBe(0);
     expect(s.samplesTotal).toBe(2);
     expect(s.reasonCodes).toContain('FLAGGED_SAMPLES_EXCLUDED');
+  });
+
+  it('never compares temperatures with a threshold pinned on another channel', () => {
+    const r = reads();
+    r.telemetry!.threshold = { comparator: 'ABOVE', thresholdInt: 1000, unit: 'CURRENT' };
+    const f = buildAskFacts(r);
+    expect(f.stock).toMatchObject({ verdict: 'UNKNOWN', reasonCodes: ['THRESHOLD_NOT_TEMPERATURE'] });
+    expect(f.telemetry!.threshold).toBeNull();
+  });
+
+  it('will not call a truncated sample page a quiet window', () => {
+    const r = reads();
+    for (const s of r.telemetry!.devices[0]!.series[1]!.samples) s.valueInt = 4000;
+    r.telemetry!.sampleLimit = r.telemetry!.devices[0]!.series[1]!.samples.length;
+    expect(buildAskFacts(r).stock).toMatchObject({ verdict: 'UNKNOWN', reasonCodes: ['WINDOW_TRUNCATED'] });
+  });
+
+  it('charts only a temperature series, never another channel in degrees', () => {
+    const r = reads();
+    r.telemetry!.devices[0]!.series = [{ kind: 'CURRENT', samples: [{ eventAt: at(1), valueInt: 1000 }] }];
+    const t = buildAskFacts(r).telemetry!;
+    expect(t.points).toEqual([]);
+    expect(t.latest).toBeNull();
+  });
+
+  it('labels a physical device simulated when its readings carry a simulated origin', () => {
+    const r = reads();
+    r.incident.triggerInputOrigin = 'DEVICE';
+    r.telemetry!.devices[0]!.inputClass = 'PHYSICAL';
+    const f = buildAskFacts(r);
+    expect(f.stock.simulated).toBe(true);
+    expect(f.telemetry!.simulated).toBe(true);
   });
 
   it('is UNKNOWN when no threshold is pinned', () => {

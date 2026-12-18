@@ -3,6 +3,8 @@
 // picks and orders read-only components; this tab renders it with <Renderer>. Replay (a code-built screen, no model)
 // is the default and is labelled as such. Nothing here approves, pays, orders, holds or changes a setting: the only
 // action opens an existing incident section.
+// Must load before react-lang: the library reads the devtools flag while its module evaluates.
+import './ask/privateRenderer';
 import { useRef, useState, type FormEvent } from 'react';
 import { Renderer } from '@openuidev/react-lang';
 import { ASK_QUESTION_MAX, type AskResponse } from '@uptimebuyer/api-client';

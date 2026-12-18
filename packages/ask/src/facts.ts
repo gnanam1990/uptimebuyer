@@ -34,6 +34,8 @@ export interface AskReads {
   telemetry: {
     asOf: string;
     windowStart?: string;
+    /** The most samples one series page holds; a full page may have cut off the rest of the window. */
+    sampleLimit?: number;
     threshold: { comparator: string; thresholdInt: number; [k: string]: unknown } | null;
     devices: {
       inputClass?: string;
@@ -89,6 +91,14 @@ export const MAX_CHART_POINTS = 60;
 export const MAX_EVIDENCE_FACTS = 8;
 
 const isComparator = (c: unknown): c is Comparator => c === 'ABOVE' || c === 'BELOW';
+/** The pinned rule as a temperature threshold, or null when it watches another channel (current, power, door). */
+function temperatureThreshold(t: NonNullable<AskReads['telemetry']>) {
+  const thr = t.threshold;
+  return thr && isComparator(thr.comparator) && thr.unit === 'MILLI_CELSIUS'
+    ? { comparator: thr.comparator, thresholdInt: thr.thresholdInt }
+    : null;
+}
+const simulatedOrigin = (s: { [k: string]: unknown }) => s.inputOrigin === 'SIMULATED_INPUT';
 
 function downsample<T>(items: readonly T[], max: number): T[] {
   if (items.length <= max) return [...items];
@@ -98,7 +108,7 @@ function downsample<T>(items: readonly T[], max: number): T[] {
 
 function selectSamples(t: NonNullable<AskReads['telemetry']>) {
   const device = t.devices[0] ?? null;
-  const series = device ? (device.series.find((s) => s.kind === 'TEMPERATURE') ?? device.series[0] ?? null) : null;
+  const series = device?.series.find((s) => s.kind === 'TEMPERATURE') ?? null;
   return { device, samples: series?.samples ?? [] };
 }
 
@@ -106,17 +116,14 @@ function telemetryFacts(r: AskReads): AskFacts['telemetry'] {
   const t = r.telemetry;
   if (!t) return null;
   const { device, samples } = selectSamples(t);
-  const threshold =
-    t.threshold && isComparator(t.threshold.comparator)
-      ? { comparator: t.threshold.comparator, thresholdInt: t.threshold.thresholdInt }
-      : null;
+  const threshold = temperatureThreshold(t);
   const last = samples.at(-1);
   const below = threshold?.comparator === 'BELOW';
   const values = samples.map((s) => s.valueInt);
   return {
     ref: `telemetry:${r.incident.assetId}`,
     asOf: t.asOf,
-    simulated: device?.inputClass === 'SIMULATOR',
+    simulated: device?.inputClass === 'SIMULATOR' || samples.some(simulatedOrigin),
     freshness: device?.freshness ?? null,
     threshold,
     latest: last ? { eventAt: last.eventAt, valueInt: last.valueInt } : null,
@@ -144,11 +151,13 @@ function stockFacts(r: AskReads, simulatedIncident: boolean): AskFacts['stock'] 
   const all = temperatureSamples(t);
   const samples = all.filter((s) => !flagged(s));
   const excluded = all.length - samples.length > 0 ? ['FLAGGED_SAMPLES_EXCLUDED'] : [];
-  const simulated = simulatedIncident || t.devices.some((d) => d.inputClass === 'SIMULATOR');
-  const thr = t.threshold && isComparator(t.threshold.comparator) ? t.threshold : null;
-  if (!thr) return { ...base, simulated, verdict: 'UNKNOWN', reasonCodes: ['NO_PINNED_THRESHOLD'] };
+  const simulated =
+    simulatedIncident || t.devices.some((d) => d.inputClass === 'SIMULATOR') || all.some(simulatedOrigin);
+  if (!t.threshold) return { ...base, simulated, verdict: 'UNKNOWN', reasonCodes: ['NO_PINNED_THRESHOLD'] };
+  const thr = temperatureThreshold(t);
+  if (!thr) return { ...base, simulated, verdict: 'UNKNOWN', reasonCodes: ['THRESHOLD_NOT_TEMPERATURE'] };
   if (samples.length === 0) return { ...base, simulated, verdict: 'UNKNOWN', reasonCodes: ['NO_SAMPLES', ...excluded] };
-  const comparator = thr.comparator as Comparator;
+  const comparator = thr.comparator;
   const past = (v: number) => (comparator === 'ABOVE' ? v > thr.thresholdInt : v < thr.thresholdInt);
   const beyond = samples.filter((s) => past(s.valueInt));
   const worse = (a: number, b: number) => (comparator === 'ABOVE' ? Math.max(a, b) : Math.min(a, b));
@@ -164,6 +173,12 @@ function stockFacts(r: AskReads, simulatedIncident: boolean): AskFacts['stock'] 
   };
   if (beyond.length > 0)
     return { ...common, verdict: 'EXCURSION_SEEN', reasonCodes: ['SAMPLES_BEYOND_THRESHOLD', ...excluded] };
+  // A full sample page may have cut off later readings, so a quiet page is not a quiet window.
+  const limit = t.sampleLimit;
+  const truncated =
+    limit !== undefined &&
+    t.devices.some((d) => d.series.some((s) => s.kind === 'TEMPERATURE' && s.samples.length >= limit));
+  if (truncated) return { ...common, verdict: 'UNKNOWN', reasonCodes: ['WINDOW_TRUNCATED', ...excluded] };
   // A quiet window from a signal that is not fresh proves nothing about the stock now.
   if (!t.devices.every((d) => d.freshness === 'FRESH'))
     return { ...common, verdict: 'UNKNOWN', reasonCodes: ['SIGNAL_NOT_FRESH', ...excluded] };

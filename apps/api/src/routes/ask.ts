@@ -99,10 +99,10 @@ export function registerAskRoutes(app: FastifyInstance, deps: RouteDeps): void {
     spendSensitive(deps, req);
     const { question } = body(req, AskBodySchema);
     const incidentId = pathId(req.params.incidentId, PATH_IDS.incidentId);
-    const facts = await readAskFacts(deps, ctx, incidentId);
-    // A client that leaves stops the upstream model call.
+    // A client that leaves stops the upstream model call; listen first, so a disconnect while the facts load counts.
     const gone = new AbortController();
     reply.raw.once('close', () => gone.abort());
+    const facts = await readAskFacts(deps, ctx, incidentId);
     const answer = await answerQuestion({
       question,
       facts,

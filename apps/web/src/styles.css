@@ -2302,7 +2302,15 @@ tbody tr:last-child td {
 }
 .ask-answer {
   display: grid;
+  /* minmax(0, 1fr) lets a wide cost table scroll inside .ask-cost instead of widening the panel at 320px. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+}
+.ask-answer > * {
+  min-width: 0;
+}
+.ask-rank {
+  font-weight: 600;
 }
 .ask-block h4 {
   margin: 0 0 var(--space-2);

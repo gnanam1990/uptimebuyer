@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { ApiContractError, createApiClient } from '../src/index.js';
 
+// Assembled at runtime so no token-shaped literal sits in the source (AGENTS.md).
+const TEST_TOKEN = ['synthetic', 'token'].join('-');
 const at = '2026-12-18T09:00:00.000Z';
 const ANSWER = {
   mode: 'replay',
@@ -52,7 +54,7 @@ function fake(json: unknown) {
     seen.push({ url, init });
     return new Response(JSON.stringify(json), { status: 200, headers: { 'content-type': 'application/json' } });
   }) as unknown as typeof globalThis.fetch;
-  return { seen, client: createApiClient({ getAccessToken: () => 'synthetic-token', fetch }) };
+  return { seen, client: createApiClient({ getAccessToken: () => TEST_TOKEN, fetch }) };
 }
 
 describe('ASK-06 api-client ask', () => {

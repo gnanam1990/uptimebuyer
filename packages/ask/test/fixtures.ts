@@ -28,7 +28,7 @@ export function reads(): AskReads {
     telemetry: {
       asOf: at(30),
       windowStart: at(0),
-      threshold: { comparator: 'ABOVE', thresholdInt: 8000 },
+      threshold: { comparator: 'ABOVE', thresholdInt: 8000, unit: 'MILLI_CELSIUS' },
       devices: [
         {
           inputClass: 'SIMULATOR',

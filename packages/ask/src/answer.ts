@@ -51,10 +51,13 @@ export class ProviderError extends Error {
   override name = 'ProviderError';
 }
 
-function deltaOf(line: string): string | null {
+const DONE = Symbol('done');
+
+function deltaOf(line: string): string | typeof DONE | null {
   if (!line.startsWith('data:')) return null;
   const payload = line.slice(5).trim();
-  if (!payload || payload === '[DONE]') return null;
+  if (payload === '[DONE]') return DONE;
+  if (!payload) return null;
   try {
     const json = JSON.parse(payload) as { choices?: { delta?: { content?: unknown } }[] };
     const content = json.choices?.[0]?.delta?.content;
@@ -67,7 +70,9 @@ function deltaOf(line: string): string | null {
 /** One streamed completion, bounded in time and size; the upstream stream is cancelled on any early exit. */
 export async function completeOnce(c: LiveConfig, system: string, user: string, signal?: AbortSignal): Promise<string> {
   const timeout = AbortSignal.timeout(c.timeoutMs);
-  const res = await c.fetch(`${c.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+  const endpoint = new URL(c.baseUrl);
+  endpoint.pathname = `${endpoint.pathname.replace(/\/$/, '')}/chat/completions`;
+  const res = await c.fetch(endpoint.toString(), {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${c.apiKey}` },
     body: JSON.stringify({
@@ -101,6 +106,8 @@ export async function completeOnce(c: LiveConfig, system: string, user: string, 
       if (buffer.length > MAX_BUFFER_CHARS) throw new ProviderError('provider response too large');
       for (const line of lines) {
         const piece = deltaOf(line.trim());
+        // [DONE] completes the answer; the finally block releases whatever the provider still holds open.
+        if (piece === DONE) return text;
         if (!piece) continue;
         text += piece;
         if (text.length > MAX_STREAM_CHARS) throw new ProviderError('provider response too large');

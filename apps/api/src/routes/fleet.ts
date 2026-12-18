@@ -149,6 +149,9 @@ export function registerFleetRoutes(app: FastifyInstance, deps: RouteDeps): void
   });
 }
 
+/** The most samples one series page holds; a series at this size may have been cut off. */
+const TELEMETRY_SAMPLE_LIMIT = 2_000;
+
 /**
  * The asset telemetry read model: devices with health, their series over the window, and the threshold pinned by the
  * asset's newest active incident. Shared by the telemetry route and "Ask the cold room", so both show the same data.
@@ -173,7 +176,7 @@ export async function readAssetTelemetry(
       const samples = await listTelemetrySamples(deps.pool, ctx, {
         channelId: ch.channelId,
         fromEventAt: windowStart,
-        limit: 2_000,
+        limit: TELEMETRY_SAMPLE_LIMIT,
       });
       series.push({
         channelId: ch.channelId,
@@ -206,5 +209,12 @@ export async function readAssetTelemetry(
       ruleRevisionId: pins.rule.ruleRevisionId,
     };
   }
-  return { assetId, windowStart, asOf: asOf.toISOString(), devices: out, threshold };
+  return {
+    assetId,
+    windowStart,
+    asOf: asOf.toISOString(),
+    sampleLimit: TELEMETRY_SAMPLE_LIMIT,
+    devices: out,
+    threshold,
+  };
 }

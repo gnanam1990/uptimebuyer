@@ -25,7 +25,9 @@ const fail = (name: string, reason: string) => new AskConfigError(`unusable ask 
 function publicHttps(raw: string): boolean {
   try {
     const url = new URL(raw);
-    return url.protocol === 'https:' && !LOOPBACK.has(url.hostname) && idpUrlAllowed(raw);
+    // A trailing dot names the same host ("localhost." is localhost), so drop it before the loopback check.
+    const host = url.hostname.replace(/\.$/, '');
+    return url.protocol === 'https:' && !LOOPBACK.has(host) && idpUrlAllowed(raw);
   } catch {
     return false;
   }

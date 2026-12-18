@@ -13,9 +13,9 @@ const TEST_KEY = ['synthetic', 'test', 'key'].join('-');
 const facts = () => buildAskFacts(reads());
 
 const MODEL_PROGRAM = [
-  'root = Answer("Can this incident close", [main, note])',
+  'root = Answer("Can this incident close", [main, header])',
   `main = CloseoutGate("gate:${INCIDENT_ID}", @OpenSection("verification"))`,
-  'note = Note("Closing waits for the canonical closeout gate.", "warn")',
+  `header = IncidentHeader("${INCIDENT_ID}", @OpenSection("timeline"))`,
 ].join('\n');
 
 function sse(text: string): Response {
@@ -42,6 +42,30 @@ function live(respond: (url: string, init: RequestInit) => Response | Promise<Re
 }
 
 describe('ASK-04 answer flow', () => {
+  it('finishes at [DONE] even when the provider keeps the connection open', async () => {
+    const { config } = live(() => {
+      const body = `data: ${JSON.stringify({ choices: [{ delta: { content: MODEL_PROGRAM } }] })}\n\ndata: [DONE]\n\n`;
+      const stream = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new TextEncoder().encode(body)); // and never close
+        },
+      });
+      return new Response(stream, { status: 200 });
+    });
+    const a = await answerQuestion({ question: 'Can we close?', facts: facts(), config });
+    expect(a).toMatchObject({ mode: 'live', reason: null, program: MODEL_PROGRAM });
+  });
+
+  it('appends the completion path to the base path, keeping any query', async () => {
+    const { config, calls } = live(() => sse(MODEL_PROGRAM));
+    await answerQuestion({
+      question: 'Can we close?',
+      facts: facts(),
+      config: { ...config, baseUrl: 'https://model.example.test/v1/?version=preview' },
+    });
+    expect(calls[0]!.url).toBe('https://model.example.test/v1/chat/completions?version=preview');
+  });
+
   it('replay is the default: no provider call, the labelled code-built screen', async () => {
     const a = await answerQuestion({ question: 'Can we close?', facts: facts(), config: { mode: 'replay' } });
     expect(a).toMatchObject({ mode: 'replay', reason: 'REPLAY_MODE', intent: 'close' });

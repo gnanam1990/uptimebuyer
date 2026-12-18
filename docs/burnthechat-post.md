@@ -28,10 +28,13 @@ pnpm install --frozen-lockfile
 docker compose -f infra/docker-compose.yml up -d
 export DATABASE_URL="$(grep '^DATABASE_URL=' .env.example | cut -d= -f2-)"
 pnpm db:migrate && pnpm db:seed
-pnpm demo:local
+pnpm build
+pnpm --filter @uptimebuyer/web exec playwright install chromium
+pnpm --filter @uptimebuyer/web exec playwright test e2e/ask-cold-room.spec.ts --headed
 ```
 
-Open an incident, choose **Ask**, and press one of the suggested questions. Replay mode needs no key.
+The browser test starts the seeded stack, signs in, opens an incident, chooses **Ask** and asks the four questions.
+Replay mode needs no key. There is no long-running local console command; the stack stops when the test ends.
 
 ## Video script (about 1 minute, synthetic seeded data only)
 

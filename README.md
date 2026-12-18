@@ -50,15 +50,25 @@ How it works:
   IncidentHeader, StockSafety (labelled ADVISORY), FaultEvidence, RecoveryPlanCard (ADVISORY RANKING, no approve
   button), CostBreakdown, CloseoutGate and TelemetryChart. Programs carry references, never figures.
 - Every program is parsed and validated before it leaves the API: at most 12,000 characters, 40 nodes and depth 6;
-  references must exist in the facts; model text may not contain digits, links or markup; the only action allowed is
-  `OpenSection`, which opens an existing section (never Spend & orders). An invalid program is replaced by the
-  code-built screen and labelled as such.
+  references must exist in the facts; a model program may not write notes, must use one of the code-owned titles and
+  may not contain digits, number words, links, markup or verdict words; the only action allowed is `OpenSection`,
+  which opens an existing section (never Spend & orders). An invalid program is replaced by the code-built screen and
+  labelled as such.
 - The web app renders the program with `<Renderer>` from `@openuidev/react-lang`
   ([AskTab.tsx](apps/web/src/views/incident/AskTab.tsx)). No generated component approves, pays, orders, holds or
   changes a setting.
 
-Run it: replay mode is the default and needs no key or network. Start the console as in the quick start, open an
-incident and choose **Ask**. The answer is labelled REPLAY.
+Run it: replay mode is the default and needs no key or network. There is no long-running local console command; the
+seeded stack starts inside a browser test run. With the quick-start database up, build the web app, install Chromium
+and run the Ask browser test with a visible browser:
+
+```sh
+pnpm build
+pnpm --filter @uptimebuyer/web exec playwright install chromium
+pnpm --filter @uptimebuyer/web exec playwright test e2e/ask-cold-room.spec.ts --headed
+```
+
+It signs in, opens an incident, chooses **Ask** and asks the four questions. Every answer is labelled REPLAY.
 
 Live mode (optional; the model only chooses the layout) reads its key from a file, like every other secret here:
 `UB_ASK_MODE=live`, `UB_ASK_MODEL_NAME`, `UB_ASK_MODEL_KEY_FILE` (an absolute path to a 0600 file),

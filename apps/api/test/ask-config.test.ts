@@ -50,7 +50,12 @@ describe('ASK-05 ask configuration', () => {
   });
 
   it('only calls a public https model host', () => {
-    for (const url of ['http://api.example.com/v1', 'https://169.254.169.254/v1', 'https://metadata.internal/v1'])
+    for (const url of [
+      'http://api.example.com/v1',
+      'https://169.254.169.254/v1',
+      'https://metadata.internal/v1',
+      'https://localhost./v1',
+    ])
       expect(() =>
         loadAskConfig(
           { UB_ASK_MODE: 'live', UB_ASK_MODEL_NAME: 'm', UB_ASK_MODEL_KEY_FILE: KEY_FILE, UB_ASK_MODEL_BASE_URL: url },
