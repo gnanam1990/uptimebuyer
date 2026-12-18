@@ -20,28 +20,36 @@ import {
 } from '@uptimebuyer/observability';
 import { collectPlatformSignals, readinessChecks } from '@uptimebuyer/operations';
 import { buildApiServer } from './app.js';
+import { AskConfigError, loadAskConfig } from './ask-config.js';
 import { loadApiConfig } from './config.js';
 import { buildOperationsServer } from './ops.js';
 import { ApiSecretConfigError, loadApiSecrets } from './secrets.js';
 
 let loaded;
 try {
-  loaded = { cfg: loadApiConfig(process.env), secretWiring: loadApiSecrets(process.env) };
+  loaded = {
+    cfg: loadApiConfig(process.env),
+    secretWiring: loadApiSecrets(process.env),
+    ask: loadAskConfig(process.env),
+  };
 } catch (e) {
   const reason =
-    e instanceof ApiSecretConfigError || (e instanceof Error && e.message.startsWith('invalid API configuration'))
+    e instanceof ApiSecretConfigError ||
+    e instanceof AskConfigError ||
+    (e instanceof Error && e.message.startsWith('invalid API configuration'))
       ? e.message
       : 'invalid API configuration';
   process.stderr.write(`${JSON.stringify({ service: 'api', event: 'api.config_rejected', reason })}\n`);
   process.exit(78);
 }
-const { cfg, secretWiring } = loaded;
+const { cfg, secretWiring, ask } = loaded;
 const pool = new pg.Pool({ connectionString: cfg.DATABASE_URL, max: 16 });
 pool.on('error', () => {});
 // M13 observability: structured JSON logs to stdout (the database URL is registered as a secret so it can never be
 // echoed), bounded-label metrics, request spans and SLO-aware readiness.
 const secrets = new SecretRegistry();
 secrets.register(cfg.DATABASE_URL);
+if (ask.mode === 'live') secrets.register(ask.apiKey);
 const logger = new StructuredLogger({ service: 'api', secrets });
 const metrics = new MetricsRegistry();
 const slo = new SloTracker();
@@ -76,6 +84,7 @@ const app = await buildApiServer({
   ...(cfg.UB_WEB_ROOT ? { webRoot: cfg.UB_WEB_ROOT } : {}),
   trustProxy: cfg.UB_TRUST_PROXY === 'true',
   observability: { logger, metrics, tracer: new Tracer({ service: 'api', secrets }), slo, health },
+  ask,
 });
 const address = await app.listen({ host: cfg.UB_API_HOST, port: cfg.UB_API_PORT });
 // The startup marker is a stable contract for process supervisors and the browser-suite harness.

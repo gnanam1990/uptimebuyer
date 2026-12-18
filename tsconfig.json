@@ -110,6 +110,12 @@
       "path": "./edge/sensor-agent/test"
     },
     {
+      "path": "./packages/ask"
+    },
+    {
+      "path": "./packages/ask/test"
+    },
+    {
       "path": "./packages/api-client"
     },
     {

@@ -11,6 +11,7 @@
     "start": "node --import ../../scripts/runtime/register-dist.mjs dist/main.js"
   },
   "dependencies": {
+    "@uptimebuyer/ask": "workspace:*",
     "@uptimebuyer/commerce": "workspace:*",
     "@uptimebuyer/compatibility": "workspace:*",
     "@uptimebuyer/contracts": "workspace:*",

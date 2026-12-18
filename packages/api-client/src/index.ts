@@ -215,6 +215,12 @@ export function createApiClient(opts: ApiClientOptions) {
         ...m,
       }),
     recovery: (id: string) => call(api.RecoverySchema, 'GET', `/v1/incidents/${enc(id)}/recovery`),
+    /** "Ask the cold room": read-only; the answer is an OpenUI program over code-built facts (never a command). */
+    ask: (id: string, question: string) =>
+      call(api.AskResponseSchema, 'POST', `/v1/incidents/${enc(id)}/ask`, {
+        body: { question },
+        bodySchema: api.AskBodySchema,
+      }),
 
     ledger: () => call(api.LedgerSchema, 'GET', '/v1/ledger'),
     audit: () => call(api.AuditSchema, 'GET', '/v1/audit'),

@@ -1,0 +1,16 @@
+{
+  "name": "@uptimebuyer/ask",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "\"Ask the cold room\" (Burn The Chat): the OpenUI vocabulary shared by apps/api and apps/web, the facts builder over the existing read models, intent classification, the code-built replay programs, the fail-closed program validator and the bounded live-model call. The model only picks and orders components; code computes every figure.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./spec": "./src/spec.ts"
+  },
+  "dependencies": {
+    "@openuidev/lang-core": "1.3.0",
+    "@uptimebuyer/contracts": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

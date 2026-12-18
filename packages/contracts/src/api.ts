@@ -754,6 +754,132 @@ export const NotificationsSchema = z.looseObject({
 
 export const WebhookResultSchema = z.looseObject({ status: z.string(), reasonCode: z.string().optional() });
 
+// ---------------------------------------------------------------------------------------------------------------
+// "Ask the cold room" (Burn The Chat, packages/ask): a read-only question about one incident. The answer is an OpenUI
+// Lang program that carries references only, plus the facts those references resolve to. Code computes every fact
+// from the same read models the workspace shows; the program never carries a figure and never writes anything.
+// ---------------------------------------------------------------------------------------------------------------
+
+export const ASK_QUESTION_MAX = 500;
+export const AskBodySchema = z.strictObject({ question: z.string().trim().min(1).max(ASK_QUESTION_MAX) });
+
+const AskPointSchema = z.looseObject({ eventAt: Instant, valueInt: z.number() });
+export const ASK_STOCK_VERDICTS = Object.freeze(['NO_EXCURSION_SEEN', 'EXCURSION_SEEN', 'UNKNOWN'] as const);
+export const AskFactsWireSchema = z.looseObject({
+  incident: z.looseObject({
+    ref: z.string(),
+    state: IncidentStateSchema,
+    urgency: z.string(),
+    faultFamily: z.string(),
+    triggerKind: z.string(),
+    triggerInputOrigin: z.string(),
+    simulated: z.boolean(),
+    signalState: z.string(),
+    openedAt: Instant,
+    currentResponseDeadlineAt: Instant,
+    deadlineStatus: z.string(),
+    deadlineOverdue: z.boolean(),
+  }),
+  telemetry: z
+    .looseObject({
+      ref: z.string(),
+      asOf: Instant,
+      simulated: z.boolean(),
+      freshness: z.string().nullable(),
+      threshold: z.looseObject({ comparator: z.enum(['ABOVE', 'BELOW']), thresholdInt: z.number() }).nullable(),
+      latest: AskPointSchema.nullable(),
+      peakInt: z.number().nullable(),
+      points: z.array(AskPointSchema),
+    })
+    .nullable(),
+  stock: z.looseObject({
+    ref: z.string(),
+    label: z.literal('ADVISORY'),
+    verdict: z.enum(ASK_STOCK_VERDICTS),
+    reasonCodes: z.array(z.string()),
+    samplesBeyond: z.number(),
+    samplesTotal: z.number(),
+    firstBeyondAt: NullableInstant,
+    worstInt: z.number().nullable(),
+    thresholdInt: z.number().nullable(),
+    comparator: z.enum(['ABOVE', 'BELOW']).nullable(),
+    simulated: z.boolean(),
+  }),
+  evidence: z
+    .looseObject({
+      ref: z.string(),
+      evidenceRevisionId: z.string().nullable(),
+      revision: z.number().nullable(),
+      current: z.boolean(),
+      documentCount: z.number(),
+      proposalCount: z.number(),
+      conflicts: z.number(),
+      facts: z.array(
+        z.looseObject({
+          factKey: z.string(),
+          status: z.string(),
+          values: z.array(z.looseObject({ value: z.string(), sourceCount: z.number() })),
+        }),
+      ),
+      decisions: z.array(
+        z.looseObject({
+          ref: z.string(),
+          decision: z.enum(['ALLOW', 'HOLD', 'REJECT']),
+          safetyClass: z.string(),
+          reasonCodes: z.array(z.string()),
+          blockingReasons: z.array(z.string()),
+          missingFields: z.array(z.string()),
+        }),
+      ),
+    })
+    .nullable(),
+  plan: z
+    .looseObject({
+      ref: z.string(),
+      revision: z.number(),
+      outcome: z.string(),
+      incomplete: z.boolean(),
+      holdReasons: z.array(z.string()),
+      label: z.literal('ADVISORY RANKING'),
+      approved: z.literal(false),
+      actions: z.array(
+        z.looseObject({
+          ref: z.string(),
+          actionKind: z.string(),
+          disposition: z.string(),
+          ordinal: z.number().nullable(),
+          amount: MoneyWireSchema.nullable(),
+          expectedCostMinor: MinorUnitsWireSchema.nullable(),
+          deadlineFit: z.string().nullable(),
+          recoveryEtaAt: NullableInstant,
+          components: z.array(z.looseObject({ key: z.string(), unit: z.string(), displayMinor: z.string() })),
+        }),
+      ),
+    })
+    .nullable(),
+  gate: z
+    .looseObject({
+      ref: z.string(),
+      recovered: z.boolean(),
+      closeoutId: z.string().nullable(),
+      reasons: z.array(z.string()),
+      evaluationState: z.string().nullable(),
+    })
+    .nullable(),
+});
+export const ASK_MODES = Object.freeze(['live', 'replay'] as const);
+export const AskResponseSchema = z.looseObject({
+  mode: z.enum(ASK_MODES),
+  /** Why the code-built screen is shown (REPLAY_MODE, MODEL_PROGRAM_INVALID, PROVIDER_UNAVAILABLE); null when live. */
+  reason: z.string().nullable(),
+  intent: z.string(),
+  program: z.string().max(12_000),
+  facts: AskFactsWireSchema,
+  factsDigest: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+});
+export type AskFactsWire = z.output<typeof AskFactsWireSchema>;
+export type AskResponse = z.output<typeof AskResponseSchema>;
+
 export type PublicConfig = z.output<typeof PublicConfigSchema>;
 export type Session = z.output<typeof SessionSchema>;
 export type Fleet = z.output<typeof FleetSchema>;

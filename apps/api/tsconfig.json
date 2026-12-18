@@ -50,6 +50,9 @@
     },
     {
       "path": "../../packages/operations"
+    },
+    {
+      "path": "../../packages/ask"
     }
   ]
 }
